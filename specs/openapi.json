@@ -23350,6 +23350,76 @@
                           "inputs"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "planetscale"
+                            ]
+                          },
+                          "inputs": {
+                            "type": "object",
+                            "properties": {
+                              "serviceTokenId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255,
+                                "description": "ID of the PlanetScale service token."
+                              },
+                              "serviceToken": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024,
+                                "description": "PlanetScale service token used to create and delete the password of each lease."
+                              },
+                              "organization": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255,
+                                "description": "Name of the PlanetScale organization."
+                              },
+                              "database": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255,
+                                "description": "Name of the PlanetScale database."
+                              },
+                              "branch": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 255,
+                                "default": "main",
+                                "description": "Branch the passwords are created on."
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "reader",
+                                  "writer",
+                                  "readwriter",
+                                  "admin"
+                                ],
+                                "default": "reader",
+                                "description": "Access level of each lease's password."
+                              }
+                            },
+                            "required": [
+                              "serviceTokenId",
+                              "serviceToken",
+                              "organization",
+                              "database"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "inputs"
+                        ],
+                        "additionalProperties": false
                       }
                     ],
                     "description": "The type of dynamic secret."
@@ -153460,6 +153530,7 @@
                   },
                   "name": {
                     "type": "string",
+                    "maxLength": 255,
                     "description": "The name of the folder to create."
                   },
                   "path": {
@@ -153474,6 +153545,7 @@
                   },
                   "description": {
                     "type": "string",
+                    "maxLength": 255,
                     "nullable": true,
                     "description": "An optional description label for the folder."
                   }
@@ -154158,6 +154230,7 @@
                   },
                   "name": {
                     "type": "string",
+                    "maxLength": 255,
                     "description": "The new name of the folder."
                   },
                   "path": {
@@ -154172,6 +154245,7 @@
                   },
                   "description": {
                     "type": "string",
+                    "maxLength": 255,
                     "nullable": true,
                     "description": "An optional description label for the folder."
                   }
@@ -154517,6 +154591,7 @@
                         },
                         "name": {
                           "type": "string",
+                          "maxLength": 255,
                           "description": "The new name of the folder."
                         },
                         "path": {
@@ -154526,6 +154601,7 @@
                         },
                         "description": {
                           "type": "string",
+                          "maxLength": 255,
                           "nullable": true,
                           "description": "An optional description label for the folder."
                         }
@@ -204031,6 +204107,51 @@
                             ],
                             "additionalProperties": false,
                             "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                          },
+                          "dnsZones": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "provider": {
+                                  "type": "string",
+                                  "enum": [
+                                    "route53",
+                                    "cloudflare",
+                                    "dns-made-easy",
+                                    "azure-dns",
+                                    "powerdns",
+                                    "gcp-cloud-dns",
+                                    "ultradns",
+                                    "rfc2136"
+                                  ],
+                                  "description": "The DNS provider that hosts the zone."
+                                },
+                                "appConnectionId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                                },
+                                "hostedZoneId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024,
+                                  "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                                },
+                                "zoneName": {
+                                  "type": "string",
+                                  "description": "The domain name of the zone, read from the DNS provider when the zone is linked."
+                                }
+                              },
+                              "required": [
+                                "provider",
+                                "appConnectionId",
+                                "hostedZoneId",
+                                "zoneName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                           }
                         },
                         "required": [
@@ -204357,6 +204478,47 @@
                         ],
                         "additionalProperties": false,
                         "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                      },
+                      "dnsZones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "route53",
+                                "cloudflare",
+                                "dns-made-easy",
+                                "azure-dns",
+                                "powerdns",
+                                "gcp-cloud-dns",
+                                "ultradns",
+                                "rfc2136"
+                              ],
+                              "description": "The DNS provider that hosts the zone."
+                            },
+                            "appConnectionId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                            },
+                            "hostedZoneId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "appConnectionId",
+                            "hostedZoneId"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 20,
+                        "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                       }
                     },
                     "required": [
@@ -204481,6 +204643,51 @@
                           ],
                           "additionalProperties": false,
                           "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                        },
+                        "dnsZones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string",
+                                "enum": [
+                                  "route53",
+                                  "cloudflare",
+                                  "dns-made-easy",
+                                  "azure-dns",
+                                  "powerdns",
+                                  "gcp-cloud-dns",
+                                  "ultradns",
+                                  "rfc2136"
+                                ],
+                                "description": "The DNS provider that hosts the zone."
+                              },
+                              "appConnectionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                              },
+                              "hostedZoneId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024,
+                                "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                              },
+                              "zoneName": {
+                                "type": "string",
+                                "description": "The domain name of the zone, read from the DNS provider when the zone is linked."
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "appConnectionId",
+                              "hostedZoneId",
+                              "zoneName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                         }
                       },
                       "required": [
@@ -204830,6 +205037,51 @@
                           ],
                           "additionalProperties": false,
                           "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                        },
+                        "dnsZones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string",
+                                "enum": [
+                                  "route53",
+                                  "cloudflare",
+                                  "dns-made-easy",
+                                  "azure-dns",
+                                  "powerdns",
+                                  "gcp-cloud-dns",
+                                  "ultradns",
+                                  "rfc2136"
+                                ],
+                                "description": "The DNS provider that hosts the zone."
+                              },
+                              "appConnectionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                              },
+                              "hostedZoneId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024,
+                                "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                              },
+                              "zoneName": {
+                                "type": "string",
+                                "description": "The domain name of the zone, read from the DNS provider when the zone is linked."
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "appConnectionId",
+                              "hostedZoneId",
+                              "zoneName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                         }
                       },
                       "required": [
@@ -205155,6 +205407,47 @@
                         ],
                         "additionalProperties": false,
                         "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                      },
+                      "dnsZones": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "provider": {
+                              "type": "string",
+                              "enum": [
+                                "route53",
+                                "cloudflare",
+                                "dns-made-easy",
+                                "azure-dns",
+                                "powerdns",
+                                "gcp-cloud-dns",
+                                "ultradns",
+                                "rfc2136"
+                              ],
+                              "description": "The DNS provider that hosts the zone."
+                            },
+                            "appConnectionId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                            },
+                            "hostedZoneId": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024,
+                              "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                            }
+                          },
+                          "required": [
+                            "provider",
+                            "appConnectionId",
+                            "hostedZoneId"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 20,
+                        "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                       }
                     },
                     "required": [
@@ -205286,6 +205579,51 @@
                           ],
                           "additionalProperties": false,
                           "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                        },
+                        "dnsZones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string",
+                                "enum": [
+                                  "route53",
+                                  "cloudflare",
+                                  "dns-made-easy",
+                                  "azure-dns",
+                                  "powerdns",
+                                  "gcp-cloud-dns",
+                                  "ultradns",
+                                  "rfc2136"
+                                ],
+                                "description": "The DNS provider that hosts the zone."
+                              },
+                              "appConnectionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                              },
+                              "hostedZoneId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024,
+                                "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                              },
+                              "zoneName": {
+                                "type": "string",
+                                "description": "The domain name of the zone, read from the DNS provider when the zone is linked."
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "appConnectionId",
+                              "hostedZoneId",
+                              "zoneName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                         }
                       },
                       "required": [
@@ -205633,6 +205971,51 @@
                           ],
                           "additionalProperties": false,
                           "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                        },
+                        "dnsZones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string",
+                                "enum": [
+                                  "route53",
+                                  "cloudflare",
+                                  "dns-made-easy",
+                                  "azure-dns",
+                                  "powerdns",
+                                  "gcp-cloud-dns",
+                                  "ultradns",
+                                  "rfc2136"
+                                ],
+                                "description": "The DNS provider that hosts the zone."
+                              },
+                              "appConnectionId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                              },
+                              "hostedZoneId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024,
+                                "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                              },
+                              "zoneName": {
+                                "type": "string",
+                                "description": "The domain name of the zone, read from the DNS provider when the zone is linked."
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "appConnectionId",
+                              "hostedZoneId",
+                              "zoneName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                         }
                       },
                       "required": [
@@ -211441,6 +211824,51 @@
                                     ],
                                     "additionalProperties": false,
                                     "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                                  },
+                                  "dnsZones": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "provider": {
+                                          "type": "string",
+                                          "enum": [
+                                            "route53",
+                                            "cloudflare",
+                                            "dns-made-easy",
+                                            "azure-dns",
+                                            "powerdns",
+                                            "gcp-cloud-dns",
+                                            "ultradns",
+                                            "rfc2136"
+                                          ],
+                                          "description": "The DNS provider that hosts the zone."
+                                        },
+                                        "appConnectionId": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                                        },
+                                        "hostedZoneId": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 1024,
+                                          "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                                        },
+                                        "zoneName": {
+                                          "type": "string",
+                                          "description": "The domain name of the zone, read from the DNS provider when the zone is linked."
+                                        }
+                                      },
+                                      "required": [
+                                        "provider",
+                                        "appConnectionId",
+                                        "hostedZoneId",
+                                        "zoneName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                                   }
                                 },
                                 "required": [
@@ -231994,11 +232422,13 @@
         "parameters": [
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "in": "query",
             "name": "search",
-            "required": false
+            "required": false,
+            "description": "Filter applications whose name or description contains this text."
           },
           {
             "schema": {
@@ -232020,6 +232450,37 @@
             "in": "query",
             "name": "offset",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "profileCount",
+                "memberCount",
+                "certificateCount",
+                "createdAt"
+              ],
+              "default": "createdAt"
+            },
+            "in": "query",
+            "name": "orderBy",
+            "required": false,
+            "description": "The column to order applications by."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "in": "query",
+            "name": "orderDirection",
+            "required": false,
+            "description": "The direction to order applications in."
           },
           {
             "schema": {
@@ -245852,11 +246313,43 @@
           },
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 255
             },
             "in": "query",
             "name": "search",
-            "required": false
+            "required": false,
+            "description": "Filter signers whose name or certificate common name contains this text."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "certificateNotAfter",
+                "lastSignedAt",
+                "createdAt"
+              ],
+              "default": "createdAt"
+            },
+            "in": "query",
+            "name": "orderBy",
+            "required": false,
+            "description": "The column to order signers by. Signers with no value for the column are listed last."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "in": "query",
+            "name": "orderDirection",
+            "required": false,
+            "description": "The direction to order signers in."
           }
         ],
         "responses": {
@@ -1289292,6 +1289785,51 @@
                                     ],
                                     "additionalProperties": false,
                                     "description": "Contact info for the user who approves first-time code signing orders for the organization"
+                                  },
+                                  "dnsZones": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "provider": {
+                                          "type": "string",
+                                          "enum": [
+                                            "route53",
+                                            "cloudflare",
+                                            "dns-made-easy",
+                                            "azure-dns",
+                                            "powerdns",
+                                            "gcp-cloud-dns",
+                                            "ultradns",
+                                            "rfc2136"
+                                          ],
+                                          "description": "The DNS provider that hosts the zone."
+                                        },
+                                        "appConnectionId": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the App Connection used to write the persistent DNS TXT record in the zone. It must be the App Connection type the DNS provider uses (AWS for Route 53, GCP for Google Cloud DNS) and needs permission to read the zone and its TXT records and to create TXT records. For Route 53: route53:GetHostedZone, route53:ListResourceRecordSets and route53:ChangeResourceRecordSets."
+                                        },
+                                        "hostedZoneId": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 1024,
+                                          "description": "The ID of the zone in the DNS provider. For Google Cloud DNS, use the managed zone resource name in the format projects/{projectId}/managedZones/{zoneName}. For DNS Server (RFC 2136), use the zone name, such as example.com. The zone ID is stored and returned as the DNS provider reports it (for Route 53, without the /hostedzone/ prefix)."
+                                        },
+                                        "zoneName": {
+                                          "type": "string",
+                                          "description": "The domain name of the zone, read from the DNS provider when the zone is linked."
+                                        }
+                                      },
+                                      "required": [
+                                        "provider",
+                                        "appConnectionId",
+                                        "hostedZoneId",
+                                        "zoneName"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The DNS zones (up to 20) whose domains are validated with DigiCert before each order, renewal and reissue. A domain DigiCert has no active validation for, for the CA's organization, is validated at the apex of the most specific linked zone that contains it: the domain is set to the persistent DNS TXT method and a persistent DNS TXT record is written at _validation-persist.<zone>, which is never removed. If validation can't finish, the order is still placed and waits for validation in CertCentral. Domains in no linked zone are not touched. Rejected unless the CA issues TLS certificates (an SSL product, not code signing, document signing, secure email or verified mark). On update, leaving it out keeps the linked zones unless the purpose changes to code signing, and an empty list unlinks them all."
                                   }
                                 },
                                 "required": [
@@ -1295315,6 +1295853,7 @@
                   },
                   "name": {
                     "type": "string",
+                    "maxLength": 255,
                     "description": "The name of the folder to create."
                   },
                   "path": {
@@ -1295324,6 +1295863,7 @@
                   },
                   "description": {
                     "type": "string",
+                    "maxLength": 255,
                     "nullable": true,
                     "description": "An optional description label for the folder."
                   }
@@ -1296001,6 +1296541,7 @@
                   },
                   "name": {
                     "type": "string",
+                    "maxLength": 255,
                     "description": "The new name of the folder."
                   },
                   "path": {
@@ -1296010,6 +1296551,7 @@
                   },
                   "description": {
                     "type": "string",
+                    "maxLength": 255,
                     "nullable": true,
                     "description": "An optional description label for the folder."
                   }
@@ -1296356,6 +1296898,7 @@
                         },
                         "name": {
                           "type": "string",
+                          "maxLength": 255,
                           "description": "The new name of the folder."
                         },
                         "path": {
@@ -1296365,6 +1296908,7 @@
                         },
                         "description": {
                           "type": "string",
+                          "maxLength": 255,
                           "nullable": true,
                           "description": "An optional description label for the folder."
                         }
@@ -1312344,6 +1312888,7 @@
                   },
                   "secretComment": {
                     "type": "string",
+                    "maxLength": 10000,
                     "default": "",
                     "description": "Attach a comment to the secret."
                   },
@@ -1312371,7 +1312916,8 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    }
+                    },
+                    "maxItems": 50
                   },
                   "tagIds": {
                     "type": "array",
@@ -1312929,7 +1313475,8 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    }
+                    },
+                    "maxItems": 50
                   },
                   "secretReminderNote": {
                     "type": "string",
@@ -1312957,6 +1313504,7 @@
                   },
                   "secretComment": {
                     "type": "string",
+                    "maxLength": 10000,
                     "description": "The new comment for the secret."
                   }
                 },
@@ -1314215,6 +1314763,7 @@
                         },
                         "secretComment": {
                           "type": "string",
+                          "maxLength": 10000,
                           "default": "",
                           "description": "Attach a comment to the secret."
                         },
@@ -1314253,7 +1314802,8 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          }
+                          },
+                          "maxItems": 50
                         },
                         "tagIds": {
                           "type": "array",
@@ -1314762,6 +1315312,7 @@
                         },
                         "secretComment": {
                           "type": "string",
+                          "maxLength": 10000,
                           "description": "The new comment for the secret."
                         },
                         "skipMultilineEncoding": {
@@ -1314810,7 +1315361,8 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          }
+                          },
+                          "maxItems": 50
                         },
                         "secretReminderRepeatDays": {
                           "type": "number",
@@ -1317943,6 +1318495,7 @@
                   },
                   "secretComment": {
                     "type": "string",
+                    "maxLength": 10000,
                     "default": "",
                     "description": "Attach a comment to the secret."
                   },
@@ -1317970,7 +1318523,8 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    }
+                    },
+                    "maxItems": 50
                   },
                   "tagIds": {
                     "type": "array",
@@ -1318525,7 +1319079,8 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    }
+                    },
+                    "maxItems": 50
                   },
                   "secretReminderNote": {
                     "type": "string",
@@ -1318553,6 +1319108,7 @@
                   },
                   "secretComment": {
                     "type": "string",
+                    "maxLength": 10000,
                     "description": "The new comment for the secret."
                   }
                 },
@@ -1320243,6 +1320799,7 @@
                         },
                         "secretComment": {
                           "type": "string",
+                          "maxLength": 10000,
                           "default": "",
                           "description": "Attach a comment to the secret."
                         },
@@ -1320281,7 +1320838,8 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          }
+                          },
+                          "maxItems": 50
                         },
                         "tagIds": {
                           "type": "array",
@@ -1320787,6 +1321345,7 @@
                         },
                         "secretComment": {
                           "type": "string",
+                          "maxLength": 10000,
                           "description": "The new comment for the secret."
                         },
                         "skipMultilineEncoding": {
@@ -1320835,7 +1321394,8 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          }
+                          },
+                          "maxItems": 50
                         },
                         "secretReminderRepeatDays": {
                           "type": "number",
