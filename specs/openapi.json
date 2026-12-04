@@ -32442,6 +32442,7 @@
                                     "jira",
                                     "clickhouse",
                                     "incident-io",
+                                    "sentinelone",
                                     "linear",
                                     "jenkins",
                                     "coolify",
@@ -32902,6 +32903,7 @@
                               "jira",
                               "clickhouse",
                               "incident-io",
+                              "sentinelone",
                               "linear",
                               "jenkins",
                               "coolify",
@@ -103971,6 +103973,158 @@
                             "additionalProperties": false,
                             "nullable": true,
                             "description": "How many requests went through this session, as counted by the proxy when it uploads session logs. Null when no logs were uploaded for the session, for example while session logs are off."
+                          },
+                          "llmUsage": {
+                            "type": "object",
+                            "properties": {
+                              "estimatedCostUsd": {
+                                "type": "number",
+                                "description": "The estimated cost in US dollars, at the providers' list API prices when the proxy uploaded each log. It doesn't include negotiated discounts or credits, and for a subscription such as Claude Pro or Max it is what the same usage would cost on the API. Requests with unknown usage or no list price are left out."
+                              },
+                              "requests": {
+                                "type": "number",
+                                "description": "The number of LLM requests."
+                              },
+                              "inputTokens": {
+                                "type": "number",
+                                "description": "Input tokens that were not read from or written to a cache."
+                              },
+                              "outputTokens": {
+                                "type": "number",
+                                "description": "Output tokens, including thinking or reasoning tokens."
+                              },
+                              "cacheReadInputTokens": {
+                                "type": "number",
+                                "description": "Input tokens read from the provider's prompt cache."
+                              },
+                              "cacheWriteInputTokens": {
+                                "type": "number",
+                                "description": "Input tokens written to the provider's prompt cache."
+                              },
+                              "unpricedRequests": {
+                                "type": "number",
+                                "description": "Requests whose model, speed, service tier or region has no list price in Infisical, so they are left out of the estimated cost. Their tokens are still counted."
+                              },
+                              "unknownRequests": {
+                                "type": "number",
+                                "description": "Requests whose tokens the proxy couldn't read, so they are left out of the token counts and the estimated cost."
+                              },
+                              "models": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "provider": {
+                                      "type": "string",
+                                      "description": "The LLM provider, such as `anthropic` or `openai`. `other` holds the usage past the session's limits (100 usage entries, 16 reasons)."
+                                    },
+                                    "model": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "The model, as the provider named it. Null when the provider's response didn't name one, and for the `other` entry, which holds the usage past the session's limit."
+                                    },
+                                    "requests": {
+                                      "type": "number",
+                                      "description": "The number of LLM requests."
+                                    },
+                                    "inputTokens": {
+                                      "type": "number",
+                                      "description": "Input tokens that were not read from or written to a cache."
+                                    },
+                                    "outputTokens": {
+                                      "type": "number",
+                                      "description": "Output tokens, including thinking or reasoning tokens."
+                                    },
+                                    "cacheReadInputTokens": {
+                                      "type": "number",
+                                      "description": "Input tokens read from the provider's prompt cache."
+                                    },
+                                    "cacheWriteInputTokens": {
+                                      "type": "number",
+                                      "description": "Input tokens written to the provider's prompt cache."
+                                    },
+                                    "webSearchRequests": {
+                                      "type": "number",
+                                      "description": "Web searches the provider ran."
+                                    },
+                                    "estimatedCostUsd": {
+                                      "type": "number",
+                                      "description": "The estimated cost of this model's requests in US dollars, at list API prices. Requests with no list price are left out."
+                                    },
+                                    "unpricedRequests": {
+                                      "type": "number",
+                                      "description": "Requests whose model, speed, service tier or region has no list price in Infisical, so they are left out of the estimated cost. Their tokens are still counted."
+                                    },
+                                    "calls": {
+                                      "type": "number",
+                                      "description": "Calls this model ran, one for each step of a request. More than requests when the model ran an earlier step, such as a declined attempt before a fallback."
+                                    },
+                                    "unpricedCalls": {
+                                      "type": "number",
+                                      "description": "Calls this model ran whose model, speed, service tier or region has no list price in Infisical, so their tokens are left out of the estimated cost."
+                                    }
+                                  },
+                                  "required": [
+                                    "provider",
+                                    "model",
+                                    "requests",
+                                    "inputTokens",
+                                    "outputTokens",
+                                    "cacheReadInputTokens",
+                                    "cacheWriteInputTokens",
+                                    "webSearchRequests",
+                                    "estimatedCostUsd",
+                                    "unpricedRequests",
+                                    "calls",
+                                    "unpricedCalls"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "Usage per provider and model, most expensive first."
+                              },
+                              "unknown": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "provider": {
+                                      "type": "string",
+                                      "description": "The LLM provider, such as `anthropic` or `openai`. `other` holds the usage past the session's limits (100 usage entries, 16 reasons)."
+                                    },
+                                    "reason": {
+                                      "type": "string",
+                                      "description": "Why the proxy couldn't read the tokens: `stream_without_usage` (an OpenAI Chat Completions stream sent without `stream_options.include_usage`), `incomplete` (the response ended before the provider reported usage), `compressed` (the response was compressed in a format the proxy can't read) or `unrecognized` (the response had no usage the proxy recognizes)."
+                                    },
+                                    "requests": {
+                                      "type": "number",
+                                      "description": "The number of LLM requests."
+                                    }
+                                  },
+                                  "required": [
+                                    "provider",
+                                    "reason",
+                                    "requests"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "description": "Requests whose tokens the proxy couldn't read, per provider and reason."
+                              }
+                            },
+                            "required": [
+                              "estimatedCostUsd",
+                              "requests",
+                              "inputTokens",
+                              "outputTokens",
+                              "cacheReadInputTokens",
+                              "cacheWriteInputTokens",
+                              "unpricedRequests",
+                              "unknownRequests",
+                              "models",
+                              "unknown"
+                            ],
+                            "additionalProperties": false,
+                            "description": "The session's requests to LLM providers (Anthropic and OpenAI) and their estimated cost, as counted by the proxy when it uploads session logs. Null when no LLM requests were recorded, for example while session logs are off or with a CLI version that doesn't count them.",
+                            "nullable": true
                           }
                         },
                         "required": [
@@ -103986,7 +104140,8 @@
                           "accessBundle",
                           "services",
                           "skills",
-                          "stats"
+                          "stats",
+                          "llmUsage"
                         ],
                         "additionalProperties": false
                       }
@@ -104028,6 +104183,39 @@
                         "stats": {
                           "requests": 1284,
                           "brokered": 1102
+                        },
+                        "llmUsage": {
+                          "estimatedCostUsd": 1.8423,
+                          "requests": 214,
+                          "inputTokens": 182400,
+                          "outputTokens": 61250,
+                          "cacheReadInputTokens": 2310000,
+                          "cacheWriteInputTokens": 96000,
+                          "unpricedRequests": 0,
+                          "unknownRequests": 2,
+                          "models": [
+                            {
+                              "provider": "anthropic",
+                              "model": "claude-sonnet-5-5",
+                              "requests": 212,
+                              "inputTokens": 182400,
+                              "outputTokens": 61250,
+                              "cacheReadInputTokens": 2310000,
+                              "cacheWriteInputTokens": 96000,
+                              "webSearchRequests": 0,
+                              "estimatedCostUsd": 1.8423,
+                              "unpricedRequests": 0,
+                              "calls": 212,
+                              "unpricedCalls": 0
+                            }
+                          ],
+                          "unknown": [
+                            {
+                              "provider": "openai",
+                              "reason": "stream_without_usage",
+                              "requests": 2
+                            }
+                          ]
                         }
                       }
                     ],
@@ -108417,6 +108605,158 @@
                           "additionalProperties": false,
                           "nullable": true,
                           "description": "How many requests went through this session, as counted by the proxy when it uploads session logs. Null when no logs were uploaded for the session, for example while session logs are off."
+                        },
+                        "llmUsage": {
+                          "type": "object",
+                          "properties": {
+                            "estimatedCostUsd": {
+                              "type": "number",
+                              "description": "The estimated cost in US dollars, at the providers' list API prices when the proxy uploaded each log. It doesn't include negotiated discounts or credits, and for a subscription such as Claude Pro or Max it is what the same usage would cost on the API. Requests with unknown usage or no list price are left out."
+                            },
+                            "requests": {
+                              "type": "number",
+                              "description": "The number of LLM requests."
+                            },
+                            "inputTokens": {
+                              "type": "number",
+                              "description": "Input tokens that were not read from or written to a cache."
+                            },
+                            "outputTokens": {
+                              "type": "number",
+                              "description": "Output tokens, including thinking or reasoning tokens."
+                            },
+                            "cacheReadInputTokens": {
+                              "type": "number",
+                              "description": "Input tokens read from the provider's prompt cache."
+                            },
+                            "cacheWriteInputTokens": {
+                              "type": "number",
+                              "description": "Input tokens written to the provider's prompt cache."
+                            },
+                            "unpricedRequests": {
+                              "type": "number",
+                              "description": "Requests whose model, speed, service tier or region has no list price in Infisical, so they are left out of the estimated cost. Their tokens are still counted."
+                            },
+                            "unknownRequests": {
+                              "type": "number",
+                              "description": "Requests whose tokens the proxy couldn't read, so they are left out of the token counts and the estimated cost."
+                            },
+                            "models": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "provider": {
+                                    "type": "string",
+                                    "description": "The LLM provider, such as `anthropic` or `openai`. `other` holds the usage past the session's limits (100 usage entries, 16 reasons)."
+                                  },
+                                  "model": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The model, as the provider named it. Null when the provider's response didn't name one, and for the `other` entry, which holds the usage past the session's limit."
+                                  },
+                                  "requests": {
+                                    "type": "number",
+                                    "description": "The number of LLM requests."
+                                  },
+                                  "inputTokens": {
+                                    "type": "number",
+                                    "description": "Input tokens that were not read from or written to a cache."
+                                  },
+                                  "outputTokens": {
+                                    "type": "number",
+                                    "description": "Output tokens, including thinking or reasoning tokens."
+                                  },
+                                  "cacheReadInputTokens": {
+                                    "type": "number",
+                                    "description": "Input tokens read from the provider's prompt cache."
+                                  },
+                                  "cacheWriteInputTokens": {
+                                    "type": "number",
+                                    "description": "Input tokens written to the provider's prompt cache."
+                                  },
+                                  "webSearchRequests": {
+                                    "type": "number",
+                                    "description": "Web searches the provider ran."
+                                  },
+                                  "estimatedCostUsd": {
+                                    "type": "number",
+                                    "description": "The estimated cost of this model's requests in US dollars, at list API prices. Requests with no list price are left out."
+                                  },
+                                  "unpricedRequests": {
+                                    "type": "number",
+                                    "description": "Requests whose model, speed, service tier or region has no list price in Infisical, so they are left out of the estimated cost. Their tokens are still counted."
+                                  },
+                                  "calls": {
+                                    "type": "number",
+                                    "description": "Calls this model ran, one for each step of a request. More than requests when the model ran an earlier step, such as a declined attempt before a fallback."
+                                  },
+                                  "unpricedCalls": {
+                                    "type": "number",
+                                    "description": "Calls this model ran whose model, speed, service tier or region has no list price in Infisical, so their tokens are left out of the estimated cost."
+                                  }
+                                },
+                                "required": [
+                                  "provider",
+                                  "model",
+                                  "requests",
+                                  "inputTokens",
+                                  "outputTokens",
+                                  "cacheReadInputTokens",
+                                  "cacheWriteInputTokens",
+                                  "webSearchRequests",
+                                  "estimatedCostUsd",
+                                  "unpricedRequests",
+                                  "calls",
+                                  "unpricedCalls"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Usage per provider and model, most expensive first."
+                            },
+                            "unknown": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "provider": {
+                                    "type": "string",
+                                    "description": "The LLM provider, such as `anthropic` or `openai`. `other` holds the usage past the session's limits (100 usage entries, 16 reasons)."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "description": "Why the proxy couldn't read the tokens: `stream_without_usage` (an OpenAI Chat Completions stream sent without `stream_options.include_usage`), `incomplete` (the response ended before the provider reported usage), `compressed` (the response was compressed in a format the proxy can't read) or `unrecognized` (the response had no usage the proxy recognizes)."
+                                  },
+                                  "requests": {
+                                    "type": "number",
+                                    "description": "The number of LLM requests."
+                                  }
+                                },
+                                "required": [
+                                  "provider",
+                                  "reason",
+                                  "requests"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Requests whose tokens the proxy couldn't read, per provider and reason."
+                            }
+                          },
+                          "required": [
+                            "estimatedCostUsd",
+                            "requests",
+                            "inputTokens",
+                            "outputTokens",
+                            "cacheReadInputTokens",
+                            "cacheWriteInputTokens",
+                            "unpricedRequests",
+                            "unknownRequests",
+                            "models",
+                            "unknown"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The session's requests to LLM providers (Anthropic and OpenAI) and their estimated cost, as counted by the proxy when it uploads session logs. Null when no LLM requests were recorded, for example while session logs are off or with a CLI version that doesn't count them.",
+                          "nullable": true
                         }
                       },
                       "required": [
@@ -108432,7 +108772,8 @@
                         "accessBundle",
                         "services",
                         "skills",
-                        "stats"
+                        "stats",
+                        "llmUsage"
                       ],
                       "additionalProperties": false
                     }
@@ -108468,6 +108809,39 @@
                       "stats": {
                         "requests": 1284,
                         "brokered": 1102
+                      },
+                      "llmUsage": {
+                        "estimatedCostUsd": 1.8423,
+                        "requests": 214,
+                        "inputTokens": 182400,
+                        "outputTokens": 61250,
+                        "cacheReadInputTokens": 2310000,
+                        "cacheWriteInputTokens": 96000,
+                        "unpricedRequests": 0,
+                        "unknownRequests": 2,
+                        "models": [
+                          {
+                            "provider": "anthropic",
+                            "model": "claude-sonnet-5-5",
+                            "requests": 212,
+                            "inputTokens": 182400,
+                            "outputTokens": 61250,
+                            "cacheReadInputTokens": 2310000,
+                            "cacheWriteInputTokens": 96000,
+                            "webSearchRequests": 0,
+                            "estimatedCostUsd": 1.8423,
+                            "unpricedRequests": 0,
+                            "calls": 212,
+                            "unpricedCalls": 0
+                          }
+                        ],
+                        "unknown": [
+                          {
+                            "provider": "openai",
+                            "reason": "stream_without_usage",
+                            "requests": 2
+                          }
+                        ]
                       }
                     }
                   }
@@ -110081,6 +110455,158 @@
                           "additionalProperties": false,
                           "nullable": true,
                           "description": "How many requests went through this session, as counted by the proxy when it uploads session logs. Null when no logs were uploaded for the session, for example while session logs are off."
+                        },
+                        "llmUsage": {
+                          "type": "object",
+                          "properties": {
+                            "estimatedCostUsd": {
+                              "type": "number",
+                              "description": "The estimated cost in US dollars, at the providers' list API prices when the proxy uploaded each log. It doesn't include negotiated discounts or credits, and for a subscription such as Claude Pro or Max it is what the same usage would cost on the API. Requests with unknown usage or no list price are left out."
+                            },
+                            "requests": {
+                              "type": "number",
+                              "description": "The number of LLM requests."
+                            },
+                            "inputTokens": {
+                              "type": "number",
+                              "description": "Input tokens that were not read from or written to a cache."
+                            },
+                            "outputTokens": {
+                              "type": "number",
+                              "description": "Output tokens, including thinking or reasoning tokens."
+                            },
+                            "cacheReadInputTokens": {
+                              "type": "number",
+                              "description": "Input tokens read from the provider's prompt cache."
+                            },
+                            "cacheWriteInputTokens": {
+                              "type": "number",
+                              "description": "Input tokens written to the provider's prompt cache."
+                            },
+                            "unpricedRequests": {
+                              "type": "number",
+                              "description": "Requests whose model, speed, service tier or region has no list price in Infisical, so they are left out of the estimated cost. Their tokens are still counted."
+                            },
+                            "unknownRequests": {
+                              "type": "number",
+                              "description": "Requests whose tokens the proxy couldn't read, so they are left out of the token counts and the estimated cost."
+                            },
+                            "models": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "provider": {
+                                    "type": "string",
+                                    "description": "The LLM provider, such as `anthropic` or `openai`. `other` holds the usage past the session's limits (100 usage entries, 16 reasons)."
+                                  },
+                                  "model": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The model, as the provider named it. Null when the provider's response didn't name one, and for the `other` entry, which holds the usage past the session's limit."
+                                  },
+                                  "requests": {
+                                    "type": "number",
+                                    "description": "The number of LLM requests."
+                                  },
+                                  "inputTokens": {
+                                    "type": "number",
+                                    "description": "Input tokens that were not read from or written to a cache."
+                                  },
+                                  "outputTokens": {
+                                    "type": "number",
+                                    "description": "Output tokens, including thinking or reasoning tokens."
+                                  },
+                                  "cacheReadInputTokens": {
+                                    "type": "number",
+                                    "description": "Input tokens read from the provider's prompt cache."
+                                  },
+                                  "cacheWriteInputTokens": {
+                                    "type": "number",
+                                    "description": "Input tokens written to the provider's prompt cache."
+                                  },
+                                  "webSearchRequests": {
+                                    "type": "number",
+                                    "description": "Web searches the provider ran."
+                                  },
+                                  "estimatedCostUsd": {
+                                    "type": "number",
+                                    "description": "The estimated cost of this model's requests in US dollars, at list API prices. Requests with no list price are left out."
+                                  },
+                                  "unpricedRequests": {
+                                    "type": "number",
+                                    "description": "Requests whose model, speed, service tier or region has no list price in Infisical, so they are left out of the estimated cost. Their tokens are still counted."
+                                  },
+                                  "calls": {
+                                    "type": "number",
+                                    "description": "Calls this model ran, one for each step of a request. More than requests when the model ran an earlier step, such as a declined attempt before a fallback."
+                                  },
+                                  "unpricedCalls": {
+                                    "type": "number",
+                                    "description": "Calls this model ran whose model, speed, service tier or region has no list price in Infisical, so their tokens are left out of the estimated cost."
+                                  }
+                                },
+                                "required": [
+                                  "provider",
+                                  "model",
+                                  "requests",
+                                  "inputTokens",
+                                  "outputTokens",
+                                  "cacheReadInputTokens",
+                                  "cacheWriteInputTokens",
+                                  "webSearchRequests",
+                                  "estimatedCostUsd",
+                                  "unpricedRequests",
+                                  "calls",
+                                  "unpricedCalls"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Usage per provider and model, most expensive first."
+                            },
+                            "unknown": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "provider": {
+                                    "type": "string",
+                                    "description": "The LLM provider, such as `anthropic` or `openai`. `other` holds the usage past the session's limits (100 usage entries, 16 reasons)."
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "description": "Why the proxy couldn't read the tokens: `stream_without_usage` (an OpenAI Chat Completions stream sent without `stream_options.include_usage`), `incomplete` (the response ended before the provider reported usage), `compressed` (the response was compressed in a format the proxy can't read) or `unrecognized` (the response had no usage the proxy recognizes)."
+                                  },
+                                  "requests": {
+                                    "type": "number",
+                                    "description": "The number of LLM requests."
+                                  }
+                                },
+                                "required": [
+                                  "provider",
+                                  "reason",
+                                  "requests"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "Requests whose tokens the proxy couldn't read, per provider and reason."
+                            }
+                          },
+                          "required": [
+                            "estimatedCostUsd",
+                            "requests",
+                            "inputTokens",
+                            "outputTokens",
+                            "cacheReadInputTokens",
+                            "cacheWriteInputTokens",
+                            "unpricedRequests",
+                            "unknownRequests",
+                            "models",
+                            "unknown"
+                          ],
+                          "additionalProperties": false,
+                          "description": "The session's requests to LLM providers (Anthropic and OpenAI) and their estimated cost, as counted by the proxy when it uploads session logs. Null when no LLM requests were recorded, for example while session logs are off or with a CLI version that doesn't count them.",
+                          "nullable": true
                         }
                       },
                       "required": [
@@ -110096,7 +110622,8 @@
                         "accessBundle",
                         "services",
                         "skills",
-                        "stats"
+                        "stats",
+                        "llmUsage"
                       ],
                       "additionalProperties": false
                     }
@@ -110132,6 +110659,39 @@
                       "stats": {
                         "requests": 1284,
                         "brokered": 1102
+                      },
+                      "llmUsage": {
+                        "estimatedCostUsd": 1.8423,
+                        "requests": 214,
+                        "inputTokens": 182400,
+                        "outputTokens": 61250,
+                        "cacheReadInputTokens": 2310000,
+                        "cacheWriteInputTokens": 96000,
+                        "unpricedRequests": 0,
+                        "unknownRequests": 2,
+                        "models": [
+                          {
+                            "provider": "anthropic",
+                            "model": "claude-sonnet-5-5",
+                            "requests": 212,
+                            "inputTokens": 182400,
+                            "outputTokens": 61250,
+                            "cacheReadInputTokens": 2310000,
+                            "cacheWriteInputTokens": 96000,
+                            "webSearchRequests": 0,
+                            "estimatedCostUsd": 1.8423,
+                            "unpricedRequests": 0,
+                            "calls": 212,
+                            "unpricedCalls": 0
+                          }
+                        ],
+                        "unknown": [
+                          {
+                            "provider": "openai",
+                            "reason": "stream_without_usage",
+                            "requests": 2
+                          }
+                        ]
                       }
                     }
                   }
@@ -148479,7 +149039,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 19614
+                      "maxLength": 19639
                     }
                   ]
                 },
@@ -149059,6 +149619,7 @@
                           "pam-account-set-rotation-account",
                           "pam-web-access-session-ticket-created",
                           "pam-access-request-create",
+                          "pam-device-posture-check",
                           "pam-access-request-review",
                           "pam-access-grant-revoke",
                           "pam-approval-config-update",
@@ -149259,7 +149820,7 @@
                           "update-audit-log-settings"
                         ]
                       },
-                      "maxItems": 764
+                      "maxItems": 765
                     }
                   ]
                 }
@@ -217141,11 +217702,11 @@
                       },
                       "notBefore": {
                         "type": "string",
-                        "description": "When the certificate becomes valid, as an ISO 8601 date and time such as 2026-01-01T00:00:00Z. Can't be combined with ttl."
+                        "description": "When the certificate becomes valid, as an ISO 8601 date and time such as 2026-01-01T00:00:00Z. Can't be combined with ttl. Without notAfter, the certificate profile needs a default TTL, and the certificate ends that long after issuance. Only an internal certificate authority or a self-signed profile accepts it; an external certificate authority sets the validity dates itself."
                       },
                       "notAfter": {
                         "type": "string",
-                        "description": "When the certificate expires, as an ISO 8601 date and time such as 2027-01-01T00:00:00Z. Must be after notBefore. Can't be combined with ttl."
+                        "description": "When the certificate expires, as an ISO 8601 date and time such as 2027-01-01T00:00:00Z. Must be after notBefore. Can't be combined with ttl. Without ttl, the certificate is valid from notBefore, or from issuance, until this date. Only an internal certificate authority or a self-signed profile accepts it; an external certificate authority sets the validity dates itself."
                       }
                     },
                     "additionalProperties": false,
@@ -232719,8 +233280,9 @@
         "parameters": [
           {
             "schema": {
-              "type": "number",
+              "type": "integer",
               "minimum": 0,
+              "maximum": 9007199254740991,
               "default": 0
             },
             "in": "query",
@@ -232729,7 +233291,7 @@
           },
           {
             "schema": {
-              "type": "number",
+              "type": "integer",
               "minimum": 1,
               "maximum": 100,
               "default": 20
@@ -232755,7 +233317,8 @@
           },
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 4096
             },
             "in": "query",
             "name": "search",
@@ -237982,7 +238545,7 @@
         "tags": [
           "PKI Applications"
         ],
-        "description": "Delete an application.",
+        "description": "Delete an application. Certificate Manager alerts that target only this application are deleted with it.",
         "parameters": [
           {
             "schema": {
@@ -245607,7 +246170,7 @@
         "tags": [
           "PKI Applications"
         ],
-        "description": "Disable the ACME enrollment method for a profile on an application.",
+        "description": "Disable the ACME enrollment method for a profile on an application. Registered ACME accounts can't place new orders, answer challenges, or finalize orders already in progress until ACME enrollment is enabled again. An order that was already finalized can still finish, and certificates already issued can still be downloaded.",
         "parameters": [
           {
             "schema": {
@@ -263098,6 +263661,7 @@
                               "jira",
                               "clickhouse",
                               "incident-io",
+                              "sentinelone",
                               "linear",
                               "jenkins",
                               "coolify",
@@ -263207,6 +263771,7 @@
                                 "jira",
                                 "clickhouse",
                                 "incident-io",
+                                "sentinelone",
                                 "linear",
                                 "jenkins",
                                 "coolify",
@@ -336492,8 +337057,9 @@
         "parameters": [
           {
             "schema": {
-              "type": "number",
+              "type": "integer",
               "minimum": 0,
+              "maximum": 9007199254740991,
               "default": 0
             },
             "in": "query",
@@ -336502,7 +337068,7 @@
           },
           {
             "schema": {
-              "type": "number",
+              "type": "integer",
               "minimum": 1,
               "maximum": 100,
               "default": 20
@@ -336528,7 +337094,8 @@
           },
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 4096
             },
             "in": "query",
             "name": "search",
@@ -342774,6 +343341,7 @@
                               "jira",
                               "clickhouse",
                               "incident-io",
+                              "sentinelone",
                               "linear",
                               "jenkins",
                               "coolify",
@@ -342883,6 +343451,7 @@
                                 "jira",
                                 "clickhouse",
                                 "incident-io",
+                                "sentinelone",
                                 "linear",
                                 "jenkins",
                                 "coolify",
@@ -414882,6 +415451,39 @@
                               "name": {
                                 "type": "string",
                                 "enum": [
+                                  "SentinelOne"
+                                ]
+                              },
+                              "app": {
+                                "type": "string",
+                                "enum": [
+                                  "sentinelone"
+                                ]
+                              },
+                              "methods": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "api-token"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "app",
+                              "methods"
+                            ],
+                            "additionalProperties": false,
+                            "title": "SentinelOne"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "enum": [
                                   "Linear"
                                 ]
                               },
@@ -438140,6 +438742,182 @@
                             ],
                             "additionalProperties": false,
                             "title": "incident.io (API Key)"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "version": {
+                                "type": "number",
+                                "default": 1
+                              },
+                              "orgId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "isPlatformManagedCredentials": {
+                                "type": "boolean",
+                                "default": false,
+                                "nullable": true
+                              },
+                              "gatewayId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "nullable": true
+                              },
+                              "projectId": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "isAutoRotationEnabled": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "gatewayPoolId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "nullable": true
+                              },
+                              "rotation": {
+                                "type": "object",
+                                "properties": {
+                                  "lastRotationMessage": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The message from the last rotation attempt."
+                                  },
+                                  "rotationInterval": {
+                                    "type": "number",
+                                    "description": "The interval in days between credential rotations."
+                                  },
+                                  "nextRotationAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "nullable": true,
+                                    "description": "The next scheduled rotation time."
+                                  },
+                                  "rotationStatus": {
+                                    "type": "string",
+                                    "enum": [
+                                      "success",
+                                      "failed"
+                                    ],
+                                    "description": "The status of the last rotation attempt."
+                                  },
+                                  "rotateAtUtc": {
+                                    "type": "object",
+                                    "properties": {
+                                      "hours": {
+                                        "type": "number",
+                                        "description": "The hour (0-23) at which to rotate."
+                                      },
+                                      "minutes": {
+                                        "type": "number",
+                                        "description": "The minute (0-59) at which to rotate."
+                                      }
+                                    },
+                                    "required": [
+                                      "hours",
+                                      "minutes"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "The UTC time of day at which rotation should occur."
+                                  }
+                                },
+                                "required": [
+                                  "rotationInterval",
+                                  "rotationStatus",
+                                  "rotateAtUtc"
+                                ],
+                                "additionalProperties": false,
+                                "description": "The credential rotation configuration, if configured."
+                              },
+                              "credentialsHash": {
+                                "type": "string"
+                              },
+                              "project": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string"
+                                  },
+                                  "slug": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "id",
+                                  "type",
+                                  "slug"
+                                ],
+                                "additionalProperties": false,
+                                "nullable": true
+                              },
+                              "app": {
+                                "type": "string",
+                                "enum": [
+                                  "sentinelone"
+                                ]
+                              },
+                              "method": {
+                                "type": "string",
+                                "enum": [
+                                  "api-token"
+                                ]
+                              },
+                              "credentials": {
+                                "type": "object",
+                                "properties": {
+                                  "instanceUrl": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 512,
+                                    "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                  }
+                                },
+                                "required": [
+                                  "instanceUrl"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "orgId",
+                              "createdAt",
+                              "updatedAt",
+                              "app",
+                              "method",
+                              "credentials"
+                            ],
+                            "additionalProperties": false,
+                            "title": "SentinelOne (API Token)"
                           },
                           {
                             "type": "object",
@@ -826974,6 +827752,3486 @@
         }
       }
     },
+    "/api/v1/app-connections/sentinelone": {
+      "get": {
+        "operationId": "listSentineloneAppConnections",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "List the SentinelOne Connections for the current organization or project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "description": "The ID of the project to list SentinelOne Connections from."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnections": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "version": {
+                                "type": "number",
+                                "default": 1
+                              },
+                              "orgId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "isPlatformManagedCredentials": {
+                                "type": "boolean",
+                                "default": false,
+                                "nullable": true
+                              },
+                              "gatewayId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "nullable": true
+                              },
+                              "projectId": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "isAutoRotationEnabled": {
+                                "type": "boolean",
+                                "default": false
+                              },
+                              "gatewayPoolId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "nullable": true
+                              },
+                              "rotation": {
+                                "type": "object",
+                                "properties": {
+                                  "lastRotationMessage": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The message from the last rotation attempt."
+                                  },
+                                  "rotationInterval": {
+                                    "type": "number",
+                                    "description": "The interval in days between credential rotations."
+                                  },
+                                  "nextRotationAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "nullable": true,
+                                    "description": "The next scheduled rotation time."
+                                  },
+                                  "rotationStatus": {
+                                    "type": "string",
+                                    "enum": [
+                                      "success",
+                                      "failed"
+                                    ],
+                                    "description": "The status of the last rotation attempt."
+                                  },
+                                  "rotateAtUtc": {
+                                    "type": "object",
+                                    "properties": {
+                                      "hours": {
+                                        "type": "number",
+                                        "description": "The hour (0-23) at which to rotate."
+                                      },
+                                      "minutes": {
+                                        "type": "number",
+                                        "description": "The minute (0-59) at which to rotate."
+                                      }
+                                    },
+                                    "required": [
+                                      "hours",
+                                      "minutes"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "The UTC time of day at which rotation should occur."
+                                  }
+                                },
+                                "required": [
+                                  "rotationInterval",
+                                  "rotationStatus",
+                                  "rotateAtUtc"
+                                ],
+                                "additionalProperties": false,
+                                "description": "The credential rotation configuration, if configured."
+                              },
+                              "credentialsHash": {
+                                "type": "string"
+                              },
+                              "project": {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "type": {
+                                    "type": "string"
+                                  },
+                                  "slug": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "id",
+                                  "type",
+                                  "slug"
+                                ],
+                                "additionalProperties": false,
+                                "nullable": true
+                              },
+                              "app": {
+                                "type": "string",
+                                "enum": [
+                                  "sentinelone"
+                                ]
+                              },
+                              "method": {
+                                "type": "string",
+                                "enum": [
+                                  "api-token"
+                                ]
+                              },
+                              "credentials": {
+                                "type": "object",
+                                "properties": {
+                                  "instanceUrl": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "maxLength": 512,
+                                    "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                  }
+                                },
+                                "required": [
+                                  "instanceUrl"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "orgId",
+                              "createdAt",
+                              "updatedAt",
+                              "app",
+                              "method",
+                              "credentials"
+                            ],
+                            "additionalProperties": false,
+                            "title": "SentinelOne (API Token)"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "appConnections"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createSentineloneAppConnection",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "Create a SentinelOne Connection.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "api-token"
+                            ],
+                            "description": "The method used to authenticate with SentinelOne."
+                          },
+                          "credentials": {
+                            "type": "object",
+                            "properties": {
+                              "instanceUrl": {
+                                "type": "string",
+                                "format": "uri",
+                                "maxLength": 512,
+                                "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                              },
+                              "apiToken": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4096,
+                                "description": "The API token of a SentinelOne service user that can view endpoints, such as one with a custom role that has only the Endpoints > View permission at Account scope. The built-in Viewer role also works."
+                              }
+                            },
+                            "required": [
+                              "instanceUrl",
+                              "apiToken"
+                            ],
+                            "additionalProperties": false,
+                            "description": "The credentials used to connect with SentinelOne."
+                          }
+                        },
+                        "required": [
+                          "method",
+                          "credentials"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "description": "The name of the SentinelOne Connection to create. Must be slug-friendly."
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "nullable": true,
+                        "description": "An optional description for the SentinelOne Connection."
+                      },
+                      "projectId": {
+                        "type": "string",
+                        "description": "The ID of the project to create the SentinelOne Connection in."
+                      },
+                      "isPlatformManagedCredentials": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "gatewayId": {
+                        "anyOf": [
+                          {
+                            "not": {}
+                          },
+                          {
+                            "enum": [
+                              "null"
+                            ],
+                            "nullable": true
+                          }
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "gatewayPoolId": {
+                        "anyOf": [
+                          {
+                            "not": {}
+                          },
+                          {
+                            "enum": [
+                              "null"
+                            ],
+                            "nullable": true
+                          }
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "isAutoRotationEnabled": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "rotation": {
+                        "anyOf": [
+                          {
+                            "not": {}
+                          },
+                          {
+                            "enum": [
+                              "null"
+                            ],
+                            "nullable": true
+                          }
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnection": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "version": {
+                              "type": "number",
+                              "default": 1
+                            },
+                            "orgId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "isPlatformManagedCredentials": {
+                              "type": "boolean",
+                              "default": false,
+                              "nullable": true
+                            },
+                            "gatewayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "isAutoRotationEnabled": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "gatewayPoolId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "rotation": {
+                              "type": "object",
+                              "properties": {
+                                "lastRotationMessage": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The message from the last rotation attempt."
+                                },
+                                "rotationInterval": {
+                                  "type": "number",
+                                  "description": "The interval in days between credential rotations."
+                                },
+                                "nextRotationAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "The next scheduled rotation time."
+                                },
+                                "rotationStatus": {
+                                  "type": "string",
+                                  "enum": [
+                                    "success",
+                                    "failed"
+                                  ],
+                                  "description": "The status of the last rotation attempt."
+                                },
+                                "rotateAtUtc": {
+                                  "type": "object",
+                                  "properties": {
+                                    "hours": {
+                                      "type": "number",
+                                      "description": "The hour (0-23) at which to rotate."
+                                    },
+                                    "minutes": {
+                                      "type": "number",
+                                      "description": "The minute (0-59) at which to rotate."
+                                    }
+                                  },
+                                  "required": [
+                                    "hours",
+                                    "minutes"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "The UTC time of day at which rotation should occur."
+                                }
+                              },
+                              "required": [
+                                "rotationInterval",
+                                "rotationStatus",
+                                "rotateAtUtc"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The credential rotation configuration, if configured."
+                            },
+                            "credentialsHash": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "id",
+                                "type",
+                                "slug"
+                              ],
+                              "additionalProperties": false,
+                              "nullable": true
+                            },
+                            "app": {
+                              "type": "string",
+                              "enum": [
+                                "sentinelone"
+                              ]
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "api-token"
+                              ]
+                            },
+                            "credentials": {
+                              "type": "object",
+                              "properties": {
+                                "instanceUrl": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 512,
+                                  "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                }
+                              },
+                              "required": [
+                                "instanceUrl"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "orgId",
+                            "createdAt",
+                            "updatedAt",
+                            "app",
+                            "method",
+                            "credentials"
+                          ],
+                          "additionalProperties": false,
+                          "title": "SentinelOne (API Token)"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "appConnection"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/app-connections/sentinelone/available": {
+      "get": {
+        "operationId": "listSentineloneAvailableAppConnections",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "List the SentinelOne Connections the current user has permission to establish connections within this project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "description": "The ID of the project to list SentinelOne Connections from."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "app": {
+                            "type": "string",
+                            "enum": [
+                              "sentinelone"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "projectId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "orgId": {
+                            "type": "string"
+                          },
+                          "gatewayId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "nullable": true
+                          },
+                          "gatewayPoolId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "app",
+                          "name",
+                          "id",
+                          "orgId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "appConnections"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/app-connections/sentinelone/{connectionId}": {
+      "get": {
+        "operationId": "getSentineloneAppConnection",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "Get the specified SentinelOne Connection by ID.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "connectionId",
+            "required": true,
+            "description": "The ID of the SentinelOne Connection to retrieve."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnection": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "version": {
+                              "type": "number",
+                              "default": 1
+                            },
+                            "orgId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "isPlatformManagedCredentials": {
+                              "type": "boolean",
+                              "default": false,
+                              "nullable": true
+                            },
+                            "gatewayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "isAutoRotationEnabled": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "gatewayPoolId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "rotation": {
+                              "type": "object",
+                              "properties": {
+                                "lastRotationMessage": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The message from the last rotation attempt."
+                                },
+                                "rotationInterval": {
+                                  "type": "number",
+                                  "description": "The interval in days between credential rotations."
+                                },
+                                "nextRotationAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "The next scheduled rotation time."
+                                },
+                                "rotationStatus": {
+                                  "type": "string",
+                                  "enum": [
+                                    "success",
+                                    "failed"
+                                  ],
+                                  "description": "The status of the last rotation attempt."
+                                },
+                                "rotateAtUtc": {
+                                  "type": "object",
+                                  "properties": {
+                                    "hours": {
+                                      "type": "number",
+                                      "description": "The hour (0-23) at which to rotate."
+                                    },
+                                    "minutes": {
+                                      "type": "number",
+                                      "description": "The minute (0-59) at which to rotate."
+                                    }
+                                  },
+                                  "required": [
+                                    "hours",
+                                    "minutes"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "The UTC time of day at which rotation should occur."
+                                }
+                              },
+                              "required": [
+                                "rotationInterval",
+                                "rotationStatus",
+                                "rotateAtUtc"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The credential rotation configuration, if configured."
+                            },
+                            "credentialsHash": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "id",
+                                "type",
+                                "slug"
+                              ],
+                              "additionalProperties": false,
+                              "nullable": true
+                            },
+                            "app": {
+                              "type": "string",
+                              "enum": [
+                                "sentinelone"
+                              ]
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "api-token"
+                              ]
+                            },
+                            "credentials": {
+                              "type": "object",
+                              "properties": {
+                                "instanceUrl": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 512,
+                                  "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                }
+                              },
+                              "required": [
+                                "instanceUrl"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "orgId",
+                            "createdAt",
+                            "updatedAt",
+                            "app",
+                            "method",
+                            "credentials"
+                          ],
+                          "additionalProperties": false,
+                          "title": "SentinelOne (API Token)"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "appConnection"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateSentineloneAppConnection",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "Update the specified SentinelOne Connection.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "credentials": {
+                        "type": "object",
+                        "properties": {
+                          "instanceUrl": {
+                            "type": "string",
+                            "format": "uri",
+                            "maxLength": 512,
+                            "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                          },
+                          "apiToken": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "description": "The API token of a SentinelOne service user that can view endpoints, such as one with a custom role that has only the Endpoints > View permission at Account scope. The built-in Viewer role also works."
+                          }
+                        },
+                        "required": [
+                          "instanceUrl",
+                          "apiToken"
+                        ],
+                        "additionalProperties": false,
+                        "description": "The credentials used to connect with SentinelOne."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "description": "The updated name of the SentinelOne Connection. Must be slug-friendly."
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 256,
+                        "nullable": true,
+                        "description": "The updated description of the SentinelOne Connection."
+                      },
+                      "isPlatformManagedCredentials": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "gatewayId": {
+                        "anyOf": [
+                          {
+                            "not": {}
+                          },
+                          {
+                            "enum": [
+                              "null"
+                            ],
+                            "nullable": true
+                          }
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "gatewayPoolId": {
+                        "anyOf": [
+                          {
+                            "not": {}
+                          },
+                          {
+                            "enum": [
+                              "null"
+                            ],
+                            "nullable": true
+                          }
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "isAutoRotationEnabled": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      },
+                      "rotation": {
+                        "anyOf": [
+                          {
+                            "not": {}
+                          },
+                          {
+                            "enum": [
+                              "null"
+                            ],
+                            "nullable": true
+                          }
+                        ],
+                        "description": "Not supported for SentinelOne Connections."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "connectionId",
+            "required": true,
+            "description": "The ID of the SentinelOne Connection to be updated."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnection": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "version": {
+                              "type": "number",
+                              "default": 1
+                            },
+                            "orgId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "isPlatformManagedCredentials": {
+                              "type": "boolean",
+                              "default": false,
+                              "nullable": true
+                            },
+                            "gatewayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "isAutoRotationEnabled": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "gatewayPoolId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "rotation": {
+                              "type": "object",
+                              "properties": {
+                                "lastRotationMessage": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The message from the last rotation attempt."
+                                },
+                                "rotationInterval": {
+                                  "type": "number",
+                                  "description": "The interval in days between credential rotations."
+                                },
+                                "nextRotationAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "The next scheduled rotation time."
+                                },
+                                "rotationStatus": {
+                                  "type": "string",
+                                  "enum": [
+                                    "success",
+                                    "failed"
+                                  ],
+                                  "description": "The status of the last rotation attempt."
+                                },
+                                "rotateAtUtc": {
+                                  "type": "object",
+                                  "properties": {
+                                    "hours": {
+                                      "type": "number",
+                                      "description": "The hour (0-23) at which to rotate."
+                                    },
+                                    "minutes": {
+                                      "type": "number",
+                                      "description": "The minute (0-59) at which to rotate."
+                                    }
+                                  },
+                                  "required": [
+                                    "hours",
+                                    "minutes"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "The UTC time of day at which rotation should occur."
+                                }
+                              },
+                              "required": [
+                                "rotationInterval",
+                                "rotationStatus",
+                                "rotateAtUtc"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The credential rotation configuration, if configured."
+                            },
+                            "credentialsHash": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "id",
+                                "type",
+                                "slug"
+                              ],
+                              "additionalProperties": false,
+                              "nullable": true
+                            },
+                            "app": {
+                              "type": "string",
+                              "enum": [
+                                "sentinelone"
+                              ]
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "api-token"
+                              ]
+                            },
+                            "credentials": {
+                              "type": "object",
+                              "properties": {
+                                "instanceUrl": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 512,
+                                  "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                }
+                              },
+                              "required": [
+                                "instanceUrl"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "orgId",
+                            "createdAt",
+                            "updatedAt",
+                            "app",
+                            "method",
+                            "credentials"
+                          ],
+                          "additionalProperties": false,
+                          "title": "SentinelOne (API Token)"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "appConnection"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSentineloneAppConnection",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "Delete the specified SentinelOne Connection.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "connectionId",
+            "required": true,
+            "description": "The ID of the SentinelOne Connection to be deleted."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnection": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "version": {
+                              "type": "number",
+                              "default": 1
+                            },
+                            "orgId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "isPlatformManagedCredentials": {
+                              "type": "boolean",
+                              "default": false,
+                              "nullable": true
+                            },
+                            "gatewayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "isAutoRotationEnabled": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "gatewayPoolId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "rotation": {
+                              "type": "object",
+                              "properties": {
+                                "lastRotationMessage": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The message from the last rotation attempt."
+                                },
+                                "rotationInterval": {
+                                  "type": "number",
+                                  "description": "The interval in days between credential rotations."
+                                },
+                                "nextRotationAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "The next scheduled rotation time."
+                                },
+                                "rotationStatus": {
+                                  "type": "string",
+                                  "enum": [
+                                    "success",
+                                    "failed"
+                                  ],
+                                  "description": "The status of the last rotation attempt."
+                                },
+                                "rotateAtUtc": {
+                                  "type": "object",
+                                  "properties": {
+                                    "hours": {
+                                      "type": "number",
+                                      "description": "The hour (0-23) at which to rotate."
+                                    },
+                                    "minutes": {
+                                      "type": "number",
+                                      "description": "The minute (0-59) at which to rotate."
+                                    }
+                                  },
+                                  "required": [
+                                    "hours",
+                                    "minutes"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "The UTC time of day at which rotation should occur."
+                                }
+                              },
+                              "required": [
+                                "rotationInterval",
+                                "rotationStatus",
+                                "rotateAtUtc"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The credential rotation configuration, if configured."
+                            },
+                            "credentialsHash": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "id",
+                                "type",
+                                "slug"
+                              ],
+                              "additionalProperties": false,
+                              "nullable": true
+                            },
+                            "app": {
+                              "type": "string",
+                              "enum": [
+                                "sentinelone"
+                              ]
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "api-token"
+                              ]
+                            },
+                            "credentials": {
+                              "type": "object",
+                              "properties": {
+                                "instanceUrl": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 512,
+                                  "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                }
+                              },
+                              "required": [
+                                "instanceUrl"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "orgId",
+                            "createdAt",
+                            "updatedAt",
+                            "app",
+                            "method",
+                            "credentials"
+                          ],
+                          "additionalProperties": false,
+                          "title": "SentinelOne (API Token)"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "appConnection"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/app-connections/sentinelone/connection-name/{connectionName}": {
+      "get": {
+        "operationId": "getSentineloneAppConnectionByName",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "Get the specified SentinelOne Connection by name.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "description": "The project ID of the SentinelOne Connection is associated with. Leave unspecified to get organization-level connections."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "connectionName",
+            "required": true,
+            "description": "The name of the SentinelOne Connection to retrieve."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnection": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "version": {
+                              "type": "number",
+                              "default": 1
+                            },
+                            "orgId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "isPlatformManagedCredentials": {
+                              "type": "boolean",
+                              "default": false,
+                              "nullable": true
+                            },
+                            "gatewayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "isAutoRotationEnabled": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "gatewayPoolId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "rotation": {
+                              "type": "object",
+                              "properties": {
+                                "lastRotationMessage": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The message from the last rotation attempt."
+                                },
+                                "rotationInterval": {
+                                  "type": "number",
+                                  "description": "The interval in days between credential rotations."
+                                },
+                                "nextRotationAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "The next scheduled rotation time."
+                                },
+                                "rotationStatus": {
+                                  "type": "string",
+                                  "enum": [
+                                    "success",
+                                    "failed"
+                                  ],
+                                  "description": "The status of the last rotation attempt."
+                                },
+                                "rotateAtUtc": {
+                                  "type": "object",
+                                  "properties": {
+                                    "hours": {
+                                      "type": "number",
+                                      "description": "The hour (0-23) at which to rotate."
+                                    },
+                                    "minutes": {
+                                      "type": "number",
+                                      "description": "The minute (0-59) at which to rotate."
+                                    }
+                                  },
+                                  "required": [
+                                    "hours",
+                                    "minutes"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "The UTC time of day at which rotation should occur."
+                                }
+                              },
+                              "required": [
+                                "rotationInterval",
+                                "rotationStatus",
+                                "rotateAtUtc"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The credential rotation configuration, if configured."
+                            },
+                            "credentialsHash": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "id",
+                                "type",
+                                "slug"
+                              ],
+                              "additionalProperties": false,
+                              "nullable": true
+                            },
+                            "app": {
+                              "type": "string",
+                              "enum": [
+                                "sentinelone"
+                              ]
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "api-token"
+                              ]
+                            },
+                            "credentials": {
+                              "type": "object",
+                              "properties": {
+                                "instanceUrl": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 512,
+                                  "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                }
+                              },
+                              "required": [
+                                "instanceUrl"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "orgId",
+                            "createdAt",
+                            "updatedAt",
+                            "app",
+                            "method",
+                            "credentials"
+                          ],
+                          "additionalProperties": false,
+                          "title": "SentinelOne (API Token)"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "appConnection"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/app-connections/sentinelone/{connectionId}/rotate-credentials": {
+      "post": {
+        "operationId": "rotateSentineloneAppConnectionCredentials",
+        "tags": [
+          "App Connections"
+        ],
+        "description": "Rotate the credentials for the specified SentinelOne Connection.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "connectionId",
+            "required": true,
+            "description": "The ID of the SentinelOne Connection to rotate credentials for."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appConnection": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "version": {
+                              "type": "number",
+                              "default": 1
+                            },
+                            "orgId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "isPlatformManagedCredentials": {
+                              "type": "boolean",
+                              "default": false,
+                              "nullable": true
+                            },
+                            "gatewayId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "projectId": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "isAutoRotationEnabled": {
+                              "type": "boolean",
+                              "default": false
+                            },
+                            "gatewayPoolId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "nullable": true
+                            },
+                            "rotation": {
+                              "type": "object",
+                              "properties": {
+                                "lastRotationMessage": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The message from the last rotation attempt."
+                                },
+                                "rotationInterval": {
+                                  "type": "number",
+                                  "description": "The interval in days between credential rotations."
+                                },
+                                "nextRotationAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "description": "The next scheduled rotation time."
+                                },
+                                "rotationStatus": {
+                                  "type": "string",
+                                  "enum": [
+                                    "success",
+                                    "failed"
+                                  ],
+                                  "description": "The status of the last rotation attempt."
+                                },
+                                "rotateAtUtc": {
+                                  "type": "object",
+                                  "properties": {
+                                    "hours": {
+                                      "type": "number",
+                                      "description": "The hour (0-23) at which to rotate."
+                                    },
+                                    "minutes": {
+                                      "type": "number",
+                                      "description": "The minute (0-59) at which to rotate."
+                                    }
+                                  },
+                                  "required": [
+                                    "hours",
+                                    "minutes"
+                                  ],
+                                  "additionalProperties": false,
+                                  "description": "The UTC time of day at which rotation should occur."
+                                }
+                              },
+                              "required": [
+                                "rotationInterval",
+                                "rotationStatus",
+                                "rotateAtUtc"
+                              ],
+                              "additionalProperties": false,
+                              "description": "The credential rotation configuration, if configured."
+                            },
+                            "credentialsHash": {
+                              "type": "string"
+                            },
+                            "project": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "id": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "id",
+                                "type",
+                                "slug"
+                              ],
+                              "additionalProperties": false,
+                              "nullable": true
+                            },
+                            "app": {
+                              "type": "string",
+                              "enum": [
+                                "sentinelone"
+                              ]
+                            },
+                            "method": {
+                              "type": "string",
+                              "enum": [
+                                "api-token"
+                              ]
+                            },
+                            "credentials": {
+                              "type": "object",
+                              "properties": {
+                                "instanceUrl": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "maxLength": 512,
+                                  "description": "The URL of your SentinelOne management console (e.g., 'https://usea1-acme.sentinelone.net')."
+                                }
+                              },
+                              "required": [
+                                "instanceUrl"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "orgId",
+                            "createdAt",
+                            "updatedAt",
+                            "app",
+                            "method",
+                            "credentials"
+                          ],
+                          "additionalProperties": false,
+                          "title": "SentinelOne (API Token)"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "appConnection"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/app-connections/linear": {
       "get": {
         "operationId": "listLinearAppConnections",
@@ -1119735,6 +1123993,7 @@
                               "jira",
                               "clickhouse",
                               "incident-io",
+                              "sentinelone",
                               "linear",
                               "jenkins",
                               "coolify",
@@ -1145005,6 +1149264,7 @@
                                     "jira",
                                     "clickhouse",
                                     "incident-io",
+                                    "sentinelone",
                                     "linear",
                                     "jenkins",
                                     "coolify",
