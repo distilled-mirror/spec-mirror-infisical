@@ -115194,6 +115194,18 @@
             "name": "actor",
             "required": false,
             "description": "The ID of a specific actor to filter audit logs by. For user actors this is the userId; for identity actors this is the identityId. When filtering non-user actor types, the actorType parameter must also be provided."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            },
+            "in": "query",
+            "name": "certificate",
+            "required": false,
+            "description": "Return only events about a certificate. Accepts the certificate's ID, serial number, or SHA-1 or SHA-256 thumbprint (in any case, with or without colons), or a common name, which covers every certificate that uses it. Matches every event that records the certificate's ID, serial number, common name, or certificate request, including renewals, revocations, and approvals."
           }
         ],
         "responses": {
@@ -171735,6 +171747,16 @@
                     ],
                     "description": "Filter by key algorithm (e.g. 'RSA_2048', 'EC_prime256v1')."
                   },
+                  "excludeKeyAlgorithm": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "maxItems": 100,
+                    "description": "Leave out certificates with these key algorithms (e.g. ['ML-DSA-65']). Certificates with no recorded key algorithm are kept."
+                  },
                   "signatureAlgorithm": {
                     "type": "string",
                     "description": "Filter by signature algorithm (e.g. 'RSA-SHA256', 'ECDSA-SHA256')."
@@ -219278,6 +219300,17 @@
                     "minItems": 1,
                     "maxItems": 100,
                     "description": "List of key algorithms to filter by, for example ['RSA_2048', 'EC_prime256v1']."
+                  },
+                  "excludeKeyAlgorithm": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "description": "List of key algorithms to leave out, for example ['ML-DSA-65']. Certificates with no recorded key algorithm are kept."
                   },
                   "keySizes": {
                     "type": "array",
