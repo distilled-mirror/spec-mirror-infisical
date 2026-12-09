@@ -88639,7 +88639,6 @@
             "schema": {
               "type": "number",
               "minimum": 0,
-              "maximum": 100,
               "default": 0
             },
             "in": "query",
@@ -88762,10 +88761,15 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "totalCount": {
+                      "type": "number",
+                      "description": "The number of tokens the machine identity has, across all pages."
                     }
                   },
                   "required": [
-                    "tokens"
+                    "tokens",
+                    "totalCount"
                   ],
                   "additionalProperties": false
                 }
@@ -160539,6 +160543,10 @@
                           "type": "boolean",
                           "default": false
                         },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
+                        },
                         "_id": {
                           "type": "string"
                         },
@@ -160916,6 +160924,10 @@
                         "isLegacyAdditionalPrivilegesEnabled": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
                         }
                       },
                       "required": [
@@ -161329,6 +161341,10 @@
                         "isLegacyAdditionalPrivilegesEnabled": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
                         }
                       },
                       "required": [
@@ -166997,6 +167013,10 @@
                           "type": "boolean",
                           "default": false
                         },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
+                        },
                         "_id": {
                           "type": "string"
                         },
@@ -167526,6 +167546,10 @@
                           "isLegacyAdditionalPrivilegesEnabled": {
                             "type": "boolean",
                             "default": false
+                          },
+                          "defaultMembershipRole": {
+                            "type": "string",
+                            "default": "member"
                           },
                           "_id": {
                             "type": "string"
@@ -168079,6 +168103,10 @@
                         "isLegacyAdditionalPrivilegesEnabled": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
                         }
                       },
                       "required": [
@@ -168368,6 +168396,12 @@
                     "minimum": 1,
                     "maximum": 365,
                     "description": "The number of days to retain audit logs for. Can only be set on self-hosted and dedicated instances, and cannot exceed the retention period included in your plan."
+                  },
+                  "defaultMembershipRoleSlug": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "The slug of the role new users get when they are added to the project without a role. Only Secrets Management projects support this."
                   }
                 },
                 "additionalProperties": false
@@ -168496,6 +168530,10 @@
                         "isLegacyAdditionalPrivilegesEnabled": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
                         }
                       },
                       "required": [
@@ -168850,6 +168888,10 @@
                         "isLegacyAdditionalPrivilegesEnabled": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
                         },
                         "_id": {
                           "type": "string"
@@ -169334,6 +169376,10 @@
                         "isLegacyAdditionalPrivilegesEnabled": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
                         }
                       },
                       "required": [
@@ -169691,6 +169737,10 @@
                         "isLegacyAdditionalPrivilegesEnabled": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
                         }
                       },
                       "required": [
@@ -173681,6 +173731,10 @@
                       "type": "boolean",
                       "default": false
                     },
+                    "defaultMembershipRole": {
+                      "type": "string",
+                      "default": "member"
+                    },
                     "_id": {
                       "type": "string"
                     },
@@ -174798,7 +174852,7 @@
                       "type": "string"
                     },
                     "minItems": 1,
-                    "description": "A list of role slugs to assign to the newly created project membership. If nothing is provided, it will default to the Member role."
+                    "description": "A list of role slugs to assign to the newly created project membership. If nothing is provided, it will default to the project's default role, which is Member unless changed."
                   }
                 },
                 "additionalProperties": false
@@ -1339715,6 +1339769,10 @@
                           "type": "boolean",
                           "default": false
                         },
+                        "defaultMembershipRole": {
+                          "type": "string",
+                          "default": "member"
+                        },
                         "_id": {
                           "type": "string"
                         },
@@ -1340096,6 +1340154,10 @@
                     "isLegacyAdditionalPrivilegesEnabled": {
                       "type": "boolean",
                       "default": false
+                    },
+                    "defaultMembershipRole": {
+                      "type": "string",
+                      "default": "member"
                     }
                   },
                   "required": [
@@ -1340442,6 +1340504,10 @@
                     "isLegacyAdditionalPrivilegesEnabled": {
                       "type": "boolean",
                       "default": false
+                    },
+                    "defaultMembershipRole": {
+                      "type": "string",
+                      "default": "member"
                     },
                     "_id": {
                       "type": "string"
@@ -1346674,7 +1346740,7 @@
                       "type": "string"
                     },
                     "minItems": 1,
-                    "description": "A list of role slugs to assign to the newly created project membership. If nothing is provided, it will default to the Member role."
+                    "description": "A list of role slugs to assign to the newly created project membership. If nothing is provided, it will default to the project's default role, which is Member unless changed."
                   }
                 },
                 "additionalProperties": false
