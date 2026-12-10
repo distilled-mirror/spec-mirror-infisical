@@ -32763,6 +32763,11 @@
                           "type": "string",
                           "format": "date-time"
                         },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the Agent Vault project the access bundle belongs to."
+                        },
                         "services": {
                           "type": "array",
                           "items": {
@@ -34929,6 +34934,7 @@
                         "name",
                         "createdAt",
                         "updatedAt",
+                        "projectId",
                         "services"
                       ],
                       "additionalProperties": false
@@ -63367,6 +63373,18 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "true"
+              ]
+            },
+            "in": "query",
+            "name": "granted",
+            "required": false,
+            "description": "true lists only skills in access bundles granted to you, directly or through a group, leaving out ones an admin reaches only through their role. Can't be combined with onBehalfOfUserId or onBehalfOfUserEmail."
+          },
+          {
+            "schema": {
+              "type": "string",
               "format": "uuid"
             },
             "in": "query",
@@ -87044,14 +87062,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -87382,7 +87400,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -87393,7 +87411,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "additionalProperties": false
@@ -90242,14 +90260,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds. This value will be referenced at renewal time."
+                    "description": "The lifetime for an access token in seconds. This value will be referenced at renewal time. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds. This value will be referenced at renewal time."
+                    "description": "The maximum lifetime for an access token in seconds. This value will be referenced at renewal time. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -90650,7 +90668,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -90661,7 +90679,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenPeriod": {
                     "type": "integer",
@@ -93491,14 +93509,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -93943,7 +93961,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an acccess token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -93954,7 +93972,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new maximum lifetime for an acccess token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "additionalProperties": false
@@ -95315,14 +95333,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -95694,7 +95712,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -95705,7 +95723,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "additionalProperties": false
@@ -97526,14 +97544,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -97877,7 +97895,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -97888,7 +97906,7 @@
                     "type": "integer",
                     "maximum": 315360000,
                     "minimum": 0,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "required": [
@@ -99124,14 +99142,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -99493,7 +99511,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -99504,7 +99522,7 @@
                     "type": "integer",
                     "maximum": 315360000,
                     "minimum": 0,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "additionalProperties": false
@@ -100771,14 +100789,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -101159,7 +101177,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -101170,7 +101188,7 @@
                     "type": "integer",
                     "maximum": 315360000,
                     "minimum": 0,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "additionalProperties": false
@@ -102433,14 +102451,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -102800,7 +102818,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -102811,7 +102829,7 @@
                     "type": "integer",
                     "maximum": 315360000,
                     "minimum": 0,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "additionalProperties": false
@@ -104075,14 +104093,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -104439,7 +104457,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -104450,7 +104468,7 @@
                     "type": "integer",
                     "maximum": 315360000,
                     "minimum": 0,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   }
                 },
                 "required": [
@@ -105724,14 +105742,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -106139,14 +106157,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -107470,14 +107488,14 @@
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The lifetime for an access token in seconds."
+                        "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                       },
                       "accessTokenMaxTTL": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The maximum lifetime for an access token in seconds."
+                        "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                       },
                       "accessTokenNumUsesLimit": {
                         "type": "integer",
@@ -107574,14 +107592,14 @@
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The lifetime for an access token in seconds."
+                        "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                       },
                       "accessTokenMaxTTL": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The maximum lifetime for an access token in seconds."
+                        "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                       },
                       "accessTokenNumUsesLimit": {
                         "type": "integer",
@@ -108009,14 +108027,14 @@
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The new lifetime for an access token in seconds."
+                        "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                       },
                       "accessTokenMaxTTL": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The new maximum lifetime for an access token in seconds."
+                        "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                       },
                       "accessTokenNumUsesLimit": {
                         "type": "integer",
@@ -108112,14 +108130,14 @@
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The new lifetime for an access token in seconds."
+                        "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                       },
                       "accessTokenMaxTTL": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The new maximum lifetime for an access token in seconds."
+                        "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                       },
                       "accessTokenNumUsesLimit": {
                         "type": "integer",
@@ -109482,14 +109500,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -109972,14 +109990,14 @@
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The lifetime for an access token in seconds."
+                    "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenMaxTTL": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
                     "default": 2592000,
-                    "description": "The maximum lifetime for an access token in seconds."
+                    "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -111771,14 +111789,14 @@
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The lifetime for an access token in seconds."
+                        "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                       },
                       "accessTokenMaxTTL": {
                         "type": "integer",
-                        "minimum": 1,
+                        "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The maximum lifetime for an access token in seconds."
+                        "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                       },
                       "accessTokenNumUsesLimit": {
                         "type": "integer",
@@ -111897,14 +111915,14 @@
                         "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The lifetime for an access token in seconds."
+                        "description": "The lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                       },
                       "accessTokenMaxTTL": {
                         "type": "integer",
-                        "minimum": 1,
+                        "minimum": 0,
                         "maximum": 315360000,
                         "default": 2592000,
-                        "description": "The maximum lifetime for an access token in seconds."
+                        "description": "The maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                       },
                       "accessTokenNumUsesLimit": {
                         "type": "integer",
@@ -112354,7 +112372,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 315360000,
-                    "description": "The new lifetime for an access token in seconds."
+                    "description": "The new lifetime for an access token in seconds. Set to 0 to use the max TTL instead, or the instance's maximum token age if the max TTL is also 0."
                   },
                   "accessTokenNumUsesLimit": {
                     "type": "integer",
@@ -112365,7 +112383,7 @@
                     "type": "integer",
                     "maximum": 315360000,
                     "minimum": 0,
-                    "description": "The new maximum lifetime for an access token in seconds."
+                    "description": "The new maximum lifetime for an access token in seconds. Set to 0 for no maximum: the token can be renewed indefinitely."
                   },
                   "lockoutEnabled": {
                     "type": "boolean",
@@ -220456,12 +220474,13 @@
                                 }
                               },
                               "required": [
-                                "oid"
+                                "oid",
+                                "value"
                               ],
                               "additionalProperties": false
                             },
                             "maxItems": 10,
-                            "description": "Custom X.509 extensions, one per OID. Each has a dotted-decimal oid such as 1.3.6.1.4.1.311.20.2, an optional value and an optional critical flag."
+                            "description": "Custom X.509 extensions, one per OID. Each has a dotted-decimal oid such as 1.3.6.1.4.1.311.20.2, a value and an optional critical flag (defaults to false unless fixed by a preset or policy)."
                           }
                         },
                         "additionalProperties": false,
@@ -221414,7 +221433,7 @@
                             "agentVaultProxy"
                           ],
                           "nullable": true,
-                          "description": "The type of actor that deleted this certificate: 'user' or 'identity'."
+                          "description": "Who deleted this certificate: 'user' or 'identity', or 'platform' when Infisical's expired certificate cleanup deleted it."
                         },
                         "deletedByActorId": {
                           "type": "string",
@@ -221528,7 +221547,147 @@
                         "deletedByActorName": {
                           "type": "string",
                           "nullable": true,
-                          "description": "The name of the user or machine identity that deleted this certificate, if it still exists."
+                          "description": "The name of the user or machine identity that deleted this certificate, as it was when they deleted it. For a certificate deleted before names were recorded, their current name, or null if they no longer exist."
+                        },
+                        "deletedVia": {
+                          "type": "string",
+                          "enum": [
+                            "ui",
+                            "api",
+                            "terraform",
+                            "cli",
+                            "kubernetes-operator",
+                            "sdk",
+                            "approval-request",
+                            "auto-renewal",
+                            "expired-certificate-cleanup",
+                            "microsoft-intune",
+                            "certificate-authority",
+                            "code-signing-cleanup",
+                            "est",
+                            "scep",
+                            "microsoft-autoenrollment"
+                          ],
+                          "nullable": true,
+                          "description": "How the deletion reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator'), 'approval-request' when a deletion approval request was approved, or 'expired-certificate-cleanup'. The client is read from the request's User-Agent header. Null for certificates deleted before this was recorded."
+                        },
+                        "revokedByActorType": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "kmipClient",
+                            "user",
+                            "service",
+                            "identity",
+                            "scimClient",
+                            "acmeProfile",
+                            "acmeAccount",
+                            "estAccount",
+                            "scepAccount",
+                            "microsoftAutoenrollmentAccount",
+                            "unknownUser",
+                            "gateway",
+                            "relay",
+                            "kmipServer",
+                            "agentVaultProxy"
+                          ],
+                          "nullable": true,
+                          "description": "Who revoked this certificate: 'user' or 'identity', or 'platform' when Infisical revoked it on behalf of another system (see revokedVia). Null when the certificate isn't revoked or was revoked before this was recorded."
+                        },
+                        "revokedByActorId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "nullable": true,
+                          "description": "The ID of the user or machine identity that revoked this certificate."
+                        },
+                        "revokedByActorName": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The name of the user or machine identity that revoked this certificate, as it was when they revoked it."
+                        },
+                        "revokedVia": {
+                          "type": "string",
+                          "enum": [
+                            "ui",
+                            "api",
+                            "terraform",
+                            "cli",
+                            "kubernetes-operator",
+                            "sdk",
+                            "approval-request",
+                            "auto-renewal",
+                            "expired-certificate-cleanup",
+                            "microsoft-intune",
+                            "certificate-authority",
+                            "code-signing-cleanup",
+                            "est",
+                            "scep",
+                            "microsoft-autoenrollment"
+                          ],
+                          "nullable": true,
+                          "description": "How the revocation reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator'), 'approval-request' when a revocation approval request was approved, 'microsoft-intune' for a revocation Intune asked for, 'certificate-authority' when the certificate authority had revoked it outside Infisical, or 'code-signing-cleanup' for a certificate issued for a code signing signer that never took it. The client is read from the request's User-Agent header. Null when the certificate isn't revoked or was revoked before this was recorded."
+                        },
+                        "renewedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "When the certificate that renewed this one was issued, or null if this certificate hasn't been renewed. See renewedByCertificateId for that certificate."
+                        },
+                        "renewedByActorType": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "kmipClient",
+                            "user",
+                            "service",
+                            "identity",
+                            "scimClient",
+                            "acmeProfile",
+                            "acmeAccount",
+                            "estAccount",
+                            "scepAccount",
+                            "microsoftAutoenrollmentAccount",
+                            "unknownUser",
+                            "gateway",
+                            "relay",
+                            "kmipServer",
+                            "agentVaultProxy"
+                          ],
+                          "nullable": true,
+                          "description": "Who renewed this certificate: 'user' or 'identity', or 'platform' for auto-renewal. Null when this certificate hasn't been renewed, was renewed by an enrollment protocol client (see renewedVia), or was renewed before this was recorded."
+                        },
+                        "renewedByActorId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "nullable": true,
+                          "description": "The ID of the user or machine identity that renewed this certificate."
+                        },
+                        "renewedByActorName": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "The name of the user or machine identity that renewed this certificate, as it was when they renewed it."
+                        },
+                        "renewedVia": {
+                          "type": "string",
+                          "enum": [
+                            "ui",
+                            "api",
+                            "terraform",
+                            "cli",
+                            "kubernetes-operator",
+                            "sdk",
+                            "approval-request",
+                            "auto-renewal",
+                            "expired-certificate-cleanup",
+                            "microsoft-intune",
+                            "certificate-authority",
+                            "code-signing-cleanup",
+                            "est",
+                            "scep",
+                            "microsoft-autoenrollment"
+                          ],
+                          "nullable": true,
+                          "description": "How the renewal reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator'), 'approval-request' when a renewal approval request was approved, 'auto-renewal', or the enrollment protocol whose client renewed it ('est', 'scep', 'microsoft-autoenrollment'). Null when this certificate hasn't been renewed or was renewed before this was recorded."
                         },
                         "metadata": {
                           "type": "array",
@@ -225168,6 +225327,10 @@
                     "nullable": true,
                     "description": "Whether certificates under the policy may be CA certificates, and how long a CA chain may follow them."
                   },
+                  "allowWildcardCertificates": {
+                    "type": "boolean",
+                    "description": "Whether certificates may have a wildcard name. When false, a request whose common name or a DNS SAN contains * is refused, whatever the subject and SAN rules allow; * in other SAN types is not affected. When false, the common name and DNS SANs must also use ASCII characters, so write internationalized names in their xn-- form. Defaults to true on create; on update, leaving it out keeps the current value."
+                  },
                   "customExtensions": {
                     "type": "array",
                     "items": {
@@ -225554,6 +225717,10 @@
                           "additionalProperties": false,
                           "nullable": true
                         },
+                        "allowWildcardCertificates": {
+                          "type": "boolean",
+                          "description": "Whether certificates may have a wildcard name. When false, a request whose common name or a DNS SAN contains * is refused, whatever the subject and SAN rules allow; * in other SAN types is not affected. When false, the common name and DNS SANs must also use ASCII characters, so write internationalized names in their xn-- form. Defaults to true on create; on update, leaving it out keeps the current value."
+                        },
                         "customExtensions": {
                           "type": "array",
                           "items": {
@@ -225624,6 +225791,7 @@
                       "required": [
                         "id",
                         "name",
+                        "allowWildcardCertificates",
                         "createdAt",
                         "updatedAt"
                       ],
@@ -226198,6 +226366,10 @@
                             "additionalProperties": false,
                             "nullable": true
                           },
+                          "allowWildcardCertificates": {
+                            "type": "boolean",
+                            "description": "Whether certificates may have a wildcard name. When false, a request whose common name or a DNS SAN contains * is refused, whatever the subject and SAN rules allow; * in other SAN types is not affected. When false, the common name and DNS SANs must also use ASCII characters, so write internationalized names in their xn-- form. Defaults to true on create; on update, leaving it out keeps the current value."
+                          },
                           "customExtensions": {
                             "type": "array",
                             "items": {
@@ -226268,6 +226440,7 @@
                         "required": [
                           "id",
                           "name",
+                          "allowWildcardCertificates",
                           "createdAt",
                           "updatedAt"
                         ],
@@ -226836,6 +227009,10 @@
                           "additionalProperties": false,
                           "nullable": true
                         },
+                        "allowWildcardCertificates": {
+                          "type": "boolean",
+                          "description": "Whether certificates may have a wildcard name. When false, a request whose common name or a DNS SAN contains * is refused, whatever the subject and SAN rules allow; * in other SAN types is not affected. When false, the common name and DNS SANs must also use ASCII characters, so write internationalized names in their xn-- form. Defaults to true on create; on update, leaving it out keeps the current value."
+                        },
                         "customExtensions": {
                           "type": "array",
                           "items": {
@@ -226906,6 +227083,7 @@
                       "required": [
                         "id",
                         "name",
+                        "allowWildcardCertificates",
                         "createdAt",
                         "updatedAt"
                       ],
@@ -227537,6 +227715,10 @@
                     "nullable": true,
                     "description": "Whether certificates under the policy may be CA certificates, and how long a CA chain may follow them."
                   },
+                  "allowWildcardCertificates": {
+                    "type": "boolean",
+                    "description": "Whether certificates may have a wildcard name. When false, a request whose common name or a DNS SAN contains * is refused, whatever the subject and SAN rules allow; * in other SAN types is not affected. When false, the common name and DNS SANs must also use ASCII characters, so write internationalized names in their xn-- form. Defaults to true on create; on update, leaving it out keeps the current value."
+                  },
                   "customExtensions": {
                     "type": "array",
                     "items": {
@@ -227932,6 +228114,10 @@
                           "additionalProperties": false,
                           "nullable": true
                         },
+                        "allowWildcardCertificates": {
+                          "type": "boolean",
+                          "description": "Whether certificates may have a wildcard name. When false, a request whose common name or a DNS SAN contains * is refused, whatever the subject and SAN rules allow; * in other SAN types is not affected. When false, the common name and DNS SANs must also use ASCII characters, so write internationalized names in their xn-- form. Defaults to true on create; on update, leaving it out keeps the current value."
+                        },
                         "customExtensions": {
                           "type": "array",
                           "items": {
@@ -228002,6 +228188,7 @@
                       "required": [
                         "id",
                         "name",
+                        "allowWildcardCertificates",
                         "createdAt",
                         "updatedAt"
                       ],
@@ -228554,6 +228741,10 @@
                           "additionalProperties": false,
                           "nullable": true
                         },
+                        "allowWildcardCertificates": {
+                          "type": "boolean",
+                          "description": "Whether certificates may have a wildcard name. When false, a request whose common name or a DNS SAN contains * is refused, whatever the subject and SAN rules allow; * in other SAN types is not affected. When false, the common name and DNS SANs must also use ASCII characters, so write internationalized names in their xn-- form. Defaults to true on create; on update, leaving it out keeps the current value."
+                        },
                         "customExtensions": {
                           "type": "array",
                           "items": {
@@ -228624,6 +228815,7 @@
                       "required": [
                         "id",
                         "name",
+                        "allowWildcardCertificates",
                         "createdAt",
                         "updatedAt"
                       ],
