@@ -65957,6 +65957,44 @@
           },
           {
             "schema": {
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "not": {}
+                    },
+                    {
+                      "type": "string",
+                      "maxLength": 32
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "not": {}
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "token",
+                          "app"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "description": "Return only sessions created this way: `token`, `app`, or both separated by commas. Leave it out to return both."
+          },
+          {
+            "schema": {
               "type": "string",
               "maxLength": 255,
               "pattern": "^[^\\x00-\\x1f\\x7f]*$"
@@ -65964,7 +66002,7 @@
             "in": "query",
             "name": "search",
             "required": false,
-            "description": "Match sessions by label, actor name, actor email, the name or email of the user a session was started on behalf of, or access bundle name."
+            "description": "Match sessions by label, actor name, actor email, the name or email of the user a session was started on behalf of, access bundle name, or the name or client ID of the app a session was signed in from."
           },
           {
             "schema": {
@@ -66167,6 +66205,42 @@
                             "description": "The user the machine identity in actor started this session on behalf of, or null when the session is the actor's own.",
                             "title": "User",
                             "nullable": true
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "token",
+                              "app"
+                            ],
+                            "description": "How the session was created: `token` for a session minted with a session token, `app` for one an app signed in to through an MCP gateway."
+                          },
+                          "client": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "host": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "key": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "host",
+                              "key"
+                            ],
+                            "additionalProperties": false,
+                            "nullable": true,
+                            "description": "The app a session from an MCP gateway was signed in from: its client ID, the name it gives itself, the client ID's host (null for an OAuth application registered in your organization), and `key`, the app Infisical recognises it as (`claude`, `claude-code`, `chatgpt`, `codex` or `vscode`), or null when it recognises none. Null for a session minted with a token."
                           },
                           "status": {
                             "type": "string",
@@ -67521,6 +67595,8 @@
                           "metadata",
                           "actor",
                           "onBehalfOf",
+                          "source",
+                          "client",
                           "status",
                           "expiresAt",
                           "revokedAt",
@@ -67558,6 +67634,8 @@
                           "name": "deploy-bot"
                         },
                         "onBehalfOf": null,
+                        "source": "token",
+                        "client": null,
                         "status": "active",
                         "expiresAt": "2026-11-01T02:00:00.000Z",
                         "revokedAt": null,
@@ -70800,6 +70878,42 @@
                           "title": "User",
                           "nullable": true
                         },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "token",
+                            "app"
+                          ],
+                          "description": "How the session was created: `token` for a session minted with a session token, `app` for one an app signed in to through an MCP gateway."
+                        },
+                        "client": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "host": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "key": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "host",
+                            "key"
+                          ],
+                          "additionalProperties": false,
+                          "nullable": true,
+                          "description": "The app a session from an MCP gateway was signed in from: its client ID, the name it gives itself, the client ID's host (null for an OAuth application registered in your organization), and `key`, the app Infisical recognises it as (`claude`, `claude-code`, `chatgpt`, `codex` or `vscode`), or null when it recognises none. Null for a session minted with a token."
+                        },
                         "status": {
                           "type": "string",
                           "enum": [
@@ -72153,6 +72267,8 @@
                         "metadata",
                         "actor",
                         "onBehalfOf",
+                        "source",
+                        "client",
                         "status",
                         "expiresAt",
                         "revokedAt",
@@ -72184,6 +72300,8 @@
                         "name": "deploy-bot"
                       },
                       "onBehalfOf": null,
+                      "source": "token",
+                      "client": null,
                       "status": "active",
                       "expiresAt": "2026-11-01T02:00:00.000Z",
                       "revokedAt": null,
@@ -72650,6 +72768,42 @@
                           "title": "User",
                           "nullable": true
                         },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "token",
+                            "app"
+                          ],
+                          "description": "How the session was created: `token` for a session minted with a session token, `app` for one an app signed in to through an MCP gateway."
+                        },
+                        "client": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "host": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "key": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "host",
+                            "key"
+                          ],
+                          "additionalProperties": false,
+                          "nullable": true,
+                          "description": "The app a session from an MCP gateway was signed in from: its client ID, the name it gives itself, the client ID's host (null for an OAuth application registered in your organization), and `key`, the app Infisical recognises it as (`claude`, `claude-code`, `chatgpt`, `codex` or `vscode`), or null when it recognises none. Null for a session minted with a token."
+                        },
                         "status": {
                           "type": "string",
                           "enum": [
@@ -74003,6 +74157,8 @@
                         "metadata",
                         "actor",
                         "onBehalfOf",
+                        "source",
+                        "client",
                         "status",
                         "expiresAt",
                         "revokedAt",
@@ -74034,6 +74190,8 @@
                         "name": "deploy-bot"
                       },
                       "onBehalfOf": null,
+                      "source": "token",
+                      "client": null,
                       "status": "active",
                       "expiresAt": "2026-11-01T02:00:00.000Z",
                       "revokedAt": null,
@@ -74469,6 +74627,42 @@
                           "title": "User",
                           "nullable": true
                         },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "token",
+                            "app"
+                          ],
+                          "description": "How the session was created: `token` for a session minted with a session token, `app` for one an app signed in to through an MCP gateway."
+                        },
+                        "client": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "host": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "key": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "host",
+                            "key"
+                          ],
+                          "additionalProperties": false,
+                          "nullable": true,
+                          "description": "The app a session from an MCP gateway was signed in from: its client ID, the name it gives itself, the client ID's host (null for an OAuth application registered in your organization), and `key`, the app Infisical recognises it as (`claude`, `claude-code`, `chatgpt`, `codex` or `vscode`), or null when it recognises none. Null for a session minted with a token."
+                        },
                         "status": {
                           "type": "string",
                           "enum": [
@@ -74499,6 +74693,8 @@
                         "metadata",
                         "actor",
                         "onBehalfOf",
+                        "source",
+                        "client",
                         "status",
                         "expiresAt",
                         "revokedAt",
@@ -79365,6 +79561,2017 @@
                   },
                   "required": [
                     "proxy"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-vault/mcp-gateways": {
+      "get": {
+        "operationId": "listAgentVaultMcpGateways",
+        "tags": [
+          "Agent Vault MCP Gateways"
+        ],
+        "description": "List the MCP gateways in an Agent Vault project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "description": "The ID of the Agent Vault project."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "createdAt"
+              ],
+              "default": "createdAt"
+            },
+            "in": "query",
+            "name": "orderBy",
+            "required": false,
+            "description": "What to sort MCP gateways by: name or createdAt."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            },
+            "in": "query",
+            "name": "orderDirection",
+            "required": false,
+            "description": "Which way to sort: asc or desc."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            },
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "description": "Match MCP gateways by name or description."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "The maximum number of MCP gateways to return."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "description": "How many MCP gateways to skip."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mcpGateways": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The ID of the MCP gateway."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                              },
+                              "mcpUrl": {
+                                "type": "string",
+                                "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                              },
+                              "heartbeat": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true,
+                                "description": "When the MCP gateway last checked in, or `null` if it never has."
+                              },
+                              "isHealthy": {
+                                "type": "boolean",
+                                "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                              },
+                              "projectId": {
+                                "type": "string",
+                                "description": "The ID of the Agent Vault project."
+                              },
+                              "description": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "A description of what this MCP gateway is for."
+                              },
+                              "publicUrl": {
+                                "type": "string",
+                                "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                              },
+                              "pollInterval": {
+                                "type": "number",
+                                "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "When the MCP gateway was created."
+                              },
+                              "updatedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "When the MCP gateway was last changed."
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "mcpUrl",
+                              "heartbeat",
+                              "isHealthy",
+                              "projectId",
+                              "description",
+                              "publicUrl",
+                              "pollInterval",
+                              "createdAt",
+                              "updatedAt"
+                            ],
+                            "additionalProperties": false,
+                            "title": "Admin view"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The ID of the MCP gateway."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                              },
+                              "mcpUrl": {
+                                "type": "string",
+                                "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                              },
+                              "heartbeat": {
+                                "type": "string",
+                                "format": "date-time",
+                                "nullable": true,
+                                "description": "When the MCP gateway last checked in, or `null` if it never has."
+                              },
+                              "isHealthy": {
+                                "type": "boolean",
+                                "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "mcpUrl",
+                              "heartbeat",
+                              "isHealthy"
+                            ],
+                            "additionalProperties": false,
+                            "title": "Member view"
+                          }
+                        ]
+                      }
+                    },
+                    "totalCount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "mcpGateways",
+                    "totalCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAgentVaultMcpGateway",
+        "tags": [
+          "Agent Vault MCP Gateways"
+        ],
+        "description": "Create an Agent Vault MCP gateway and issue its token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 36,
+                    "description": "The ID of the Agent Vault project."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+                    "description": "A description of what this MCP gateway is for."
+                  },
+                  "publicUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                  },
+                  "pollInterval": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 300,
+                    "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300.",
+                    "default": 60
+                  }
+                },
+                "required": [
+                  "name",
+                  "publicUrl"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mcpGateway": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the MCP gateway."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                        },
+                        "mcpUrl": {
+                          "type": "string",
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                        },
+                        "heartbeat": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                        },
+                        "isHealthy": {
+                          "type": "boolean",
+                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "description": "The ID of the Agent Vault project."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "A description of what this MCP gateway is for."
+                        },
+                        "publicUrl": {
+                          "type": "string",
+                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                        },
+                        "pollInterval": {
+                          "type": "number",
+                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was created."
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was last changed."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "mcpUrl",
+                        "heartbeat",
+                        "isHealthy",
+                        "projectId",
+                        "description",
+                        "publicUrl",
+                        "pollInterval",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false,
+                      "title": "Admin view"
+                    },
+                    "mcpGatewayToken": {
+                      "type": "string",
+                      "description": "The token the MCP gateway starts with, on as many machines as you need. Shown once, and works until it is rotated or the MCP gateway's access is revoked."
+                    }
+                  },
+                  "required": [
+                    "mcpGateway",
+                    "mcpGatewayToken"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-vault/mcp-gateways/{mcpGatewayId}": {
+      "patch": {
+        "operationId": "updateAgentVaultMcpGateway",
+        "tags": [
+          "Agent Vault MCP Gateways"
+        ],
+        "description": "Update an Agent Vault MCP gateway's name, description, public URL or poll interval. Changing the public URL disconnects the apps signed in at the old one.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+                    "description": "A description of what this MCP gateway is for.",
+                    "nullable": true
+                  },
+                  "publicUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                  },
+                  "pollInterval": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 300,
+                    "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "mcpGatewayId",
+            "required": true,
+            "description": "The ID of the MCP gateway."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mcpGateway": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the MCP gateway."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                        },
+                        "mcpUrl": {
+                          "type": "string",
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                        },
+                        "heartbeat": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                        },
+                        "isHealthy": {
+                          "type": "boolean",
+                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "description": "The ID of the Agent Vault project."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "A description of what this MCP gateway is for."
+                        },
+                        "publicUrl": {
+                          "type": "string",
+                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                        },
+                        "pollInterval": {
+                          "type": "number",
+                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was created."
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was last changed."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "mcpUrl",
+                        "heartbeat",
+                        "isHealthy",
+                        "projectId",
+                        "description",
+                        "publicUrl",
+                        "pollInterval",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false,
+                      "title": "Admin view"
+                    }
+                  },
+                  "required": [
+                    "mcpGateway"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgentVaultMcpGateway",
+        "tags": [
+          "Agent Vault MCP Gateways"
+        ],
+        "description": "Delete an Agent Vault MCP gateway. Apps connected through it are disconnected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "mcpGatewayId",
+            "required": true,
+            "description": "The ID of the MCP gateway."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mcpGateway": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "mcpGateway"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-vault/mcp-gateways/{mcpGatewayId}/token-auth/mcp-gateway-token": {
+      "post": {
+        "operationId": "rotateAgentVaultMcpGatewayToken",
+        "tags": [
+          "Agent Vault MCP Gateways"
+        ],
+        "description": "Issue a new MCP gateway token. The MCP gateway's earlier tokens stop working.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "mcpGatewayId",
+            "required": true,
+            "description": "The ID of the MCP gateway."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mcpGateway": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the MCP gateway."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                        },
+                        "mcpUrl": {
+                          "type": "string",
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                        },
+                        "heartbeat": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                        },
+                        "isHealthy": {
+                          "type": "boolean",
+                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "description": "The ID of the Agent Vault project."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "A description of what this MCP gateway is for."
+                        },
+                        "publicUrl": {
+                          "type": "string",
+                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                        },
+                        "pollInterval": {
+                          "type": "number",
+                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was created."
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was last changed."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "mcpUrl",
+                        "heartbeat",
+                        "isHealthy",
+                        "projectId",
+                        "description",
+                        "publicUrl",
+                        "pollInterval",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false,
+                      "title": "Admin view"
+                    },
+                    "mcpGatewayToken": {
+                      "type": "string",
+                      "description": "The token the MCP gateway starts with, on as many machines as you need. Shown once, and works until it is rotated or the MCP gateway's access is revoked."
+                    }
+                  },
+                  "required": [
+                    "mcpGateway",
+                    "mcpGatewayToken"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-vault/mcp-gateways/{mcpGatewayId}/revoke": {
+      "post": {
+        "operationId": "revokeAgentVaultMcpGatewayAccess",
+        "tags": [
+          "Agent Vault MCP Gateways"
+        ],
+        "description": "Revoke an Agent Vault MCP gateway's token, which stops it serving apps. Rotate its token to bring it back.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "mcpGatewayId",
+            "required": true,
+            "description": "The ID of the MCP gateway."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mcpGateway": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the MCP gateway."
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
+                        },
+                        "mcpUrl": {
+                          "type": "string",
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                        },
+                        "heartbeat": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                        },
+                        "isHealthy": {
+                          "type": "boolean",
+                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "description": "The ID of the Agent Vault project."
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "A description of what this MCP gateway is for."
+                        },
+                        "publicUrl": {
+                          "type": "string",
+                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                        },
+                        "pollInterval": {
+                          "type": "number",
+                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was created."
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the MCP gateway was last changed."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "mcpUrl",
+                        "heartbeat",
+                        "isHealthy",
+                        "projectId",
+                        "description",
+                        "publicUrl",
+                        "pollInterval",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false,
+                      "title": "Admin view"
+                    }
+                  },
+                  "required": [
+                    "mcpGateway"
                   ],
                   "additionalProperties": false
                 }
@@ -113010,7 +115217,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 19803
+                      "maxLength": 19964
                     }
                   ]
                 },
@@ -113643,6 +115850,11 @@
                           "agent-vault-proxy-update",
                           "agent-vault-proxy-revoke",
                           "agent-vault-proxy-delete",
+                          "agent-vault-mcp-gateway-create",
+                          "agent-vault-mcp-gateway-update",
+                          "agent-vault-mcp-gateway-token-rotate",
+                          "agent-vault-mcp-gateway-revoke",
+                          "agent-vault-mcp-gateway-delete",
                           "agent-vault-session-log-settings-update",
                           "approval-policy-create",
                           "approval-policy-update",
@@ -113796,7 +116008,7 @@
                           "update-audit-log-settings"
                         ]
                       },
-                      "maxItems": 770
+                      "maxItems": 775
                     }
                   ]
                 }
@@ -114337,7 +116549,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 19803
+                      "maxLength": 19964
                     }
                   ]
                 },
@@ -114970,6 +117182,11 @@
                           "agent-vault-proxy-update",
                           "agent-vault-proxy-revoke",
                           "agent-vault-proxy-delete",
+                          "agent-vault-mcp-gateway-create",
+                          "agent-vault-mcp-gateway-update",
+                          "agent-vault-mcp-gateway-token-rotate",
+                          "agent-vault-mcp-gateway-revoke",
+                          "agent-vault-mcp-gateway-delete",
                           "agent-vault-session-log-settings-update",
                           "approval-policy-create",
                           "approval-policy-update",
@@ -115123,7 +117340,7 @@
                           "update-audit-log-settings"
                         ]
                       },
-                      "maxItems": 770
+                      "maxItems": 775
                     }
                   ]
                 }
