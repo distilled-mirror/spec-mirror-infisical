@@ -400,7 +400,7 @@
                     },
                     "minItems": 1,
                     "maxItems": 10,
-                    "description": "The channels the alert notifies. `channelType` is `email`, `slack-app` (posts through a Slack integration; set `config.workflowIntegrationId` and `config.channels`, 1 to 20 `{ id, name }` Slack channels), `slack` (incoming webhook), `microsoft-teams` (incoming webhook), `webhook`, `pagerduty`, or `incident-io` (posts to an incident.io HTTP alert source; set `config.url` to the source URL and `config.token` to the source token)."
+                    "description": "The channels the alert notifies. `channelType` is `email`, `slack-app` (posts through a Slack integration; set `config.workflowIntegrationId` and `config.channels`, 1 to 20 `{ id, name }` Slack channels), `slack` (incoming webhook), `microsoft-teams` (incoming webhook), `webhook`, `pagerduty`, or `incident-io` (posts to an incident.io HTTP alert source; set `config.url` to the source URL and `config.token` to the source token). On a Certificate Manager alert, set `config.sendOneEmailToAllRecipients` to true on an `email` channel to send one email to up to 50 recipient addresses at a time, so recipients can see each other's addresses, instead of one email each; it defaults to false."
                   }
                 },
                 "required": [
@@ -29839,6 +29839,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -30630,6 +30678,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -31301,6 +31397,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -31663,6 +31807,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -32024,6 +32216,54 @@
                               "isGranted": {
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                              },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                               },
                               "personalValues": {
                                 "type": "object",
@@ -32660,6 +32900,54 @@
                             "isGranted": {
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                            },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                             },
                             "personalValues": {
                               "type": "object",
@@ -33452,6 +33740,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -34123,6 +34459,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -34485,6 +34869,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -34846,6 +35278,54 @@
                             "isGranted": {
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                            },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                             },
                             "personalValues": {
                               "type": "object",
@@ -38220,6 +38700,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -39009,6 +39537,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -39678,6 +40254,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -40038,6 +40662,54 @@
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                               },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                              },
                               "personalValues": {
                                 "type": "object",
                                 "properties": {
@@ -40397,6 +41069,54 @@
                               "isGranted": {
                                 "type": "boolean",
                                 "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                              },
+                              "directGrantCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users granted the service on its own."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups granted the service on its own."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities granted the service on its own."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                              },
+                              "accessCounts": {
+                                "type": "object",
+                                "properties": {
+                                  "users": {
+                                    "type": "integer",
+                                    "description": "The number of users who can use the service."
+                                  },
+                                  "groups": {
+                                    "type": "integer",
+                                    "description": "The number of groups that can use the service."
+                                  },
+                                  "machineIdentities": {
+                                    "type": "integer",
+                                    "description": "The number of machine identities that can use the service."
+                                  }
+                                },
+                                "required": [
+                                  "users",
+                                  "groups",
+                                  "machineIdentities"
+                                ],
+                                "additionalProperties": false,
+                                "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                               },
                               "personalValues": {
                                 "type": "object",
@@ -42429,6 +43149,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -43220,6 +43988,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -43891,6 +44707,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -44253,6 +45117,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -44614,6 +45526,54 @@
                             "isGranted": {
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                            },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                             },
                             "personalValues": {
                               "type": "object",
@@ -45217,6 +46177,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -46008,6 +47016,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -46679,6 +47735,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -47041,6 +48145,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -47402,6 +48554,54 @@
                             "isGranted": {
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                            },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                             },
                             "personalValues": {
                               "type": "object",
@@ -49438,6 +50638,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -50229,6 +51477,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -50900,6 +52196,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -51262,6 +52606,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -51623,6 +53015,54 @@
                             "isGranted": {
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                            },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                             },
                             "personalValues": {
                               "type": "object",
@@ -52224,6 +53664,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -53015,6 +54503,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -53686,6 +55222,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -54048,6 +55632,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -54409,6 +56041,54 @@
                             "isGranted": {
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                            },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                             },
                             "personalValues": {
                               "type": "object",
@@ -55409,6 +57089,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -56200,6 +57928,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -56871,6 +58647,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -57233,6 +59057,54 @@
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
                             },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                            },
                             "personalValues": {
                               "type": "object",
                               "properties": {
@@ -57594,6 +59466,54 @@
                             "isGranted": {
                               "type": "boolean",
                               "description": "Whether you hold a grant on the service itself, directly or through a group, rather than only through an access bundle. On a user's behalf, whether both the user and your machine identity hold one."
+                            },
+                            "directGrantCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users granted the service on its own."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups granted the service on its own."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities granted the service on its own."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                            },
+                            "accessCounts": {
+                              "type": "object",
+                              "properties": {
+                                "users": {
+                                  "type": "integer",
+                                  "description": "The number of users who can use the service."
+                                },
+                                "groups": {
+                                  "type": "integer",
+                                  "description": "The number of groups that can use the service."
+                                },
+                                "machineIdentities": {
+                                  "type": "integer",
+                                  "description": "The number of machine identities that can use the service."
+                                }
+                              },
+                              "required": [
+                                "users",
+                                "groups",
+                                "machineIdentities"
+                              ],
+                              "additionalProperties": false,
+                              "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                             },
                             "personalValues": {
                               "type": "object",
@@ -83464,6 +85384,610 @@
                   "required": [
                     "settings",
                     "defaultStorage"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-vault/settings/allowed-apps": {
+      "get": {
+        "operationId": "getAgentVaultAllowedApps",
+        "tags": [
+          "Agent Vault Settings"
+        ],
+        "description": "Gets which apps members can connect to the project through its MCP gateways",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "description": "The ID of the Agent Vault project."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "allowedApps": {
+                      "type": "object",
+                      "properties": {
+                        "apps": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "enum": [
+                                  "claude",
+                                  "claude-code",
+                                  "chatgpt",
+                                  "codex",
+                                  "vscode"
+                                ],
+                                "description": "The app's key, such as `claude` or `chatgpt`."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The app's name."
+                              },
+                              "allowed": {
+                                "type": "boolean",
+                                "description": "Whether members can connect the app."
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "name",
+                              "allowed"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Each app Infisical recognizes, and whether members can connect it to this project."
+                        },
+                        "allowOtherApps": {
+                          "type": "boolean",
+                          "description": "Whether members can connect apps Infisical doesn't recognize, including OAuth applications registered in your organization. An app Infisical starts recognizing later follows this setting until you set it."
+                        }
+                      },
+                      "required": [
+                        "apps",
+                        "allowOtherApps"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "allowedApps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateAgentVaultAllowedApps",
+        "tags": [
+          "Agent Vault Settings"
+        ],
+        "description": "Updates which apps members can connect to the project through its MCP gateways. Blocking an app disconnects its existing connections.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apps": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "boolean"
+                    },
+                    "description": "The apps to allow or block, by key, such as `{ \"chatgpt\": false }`. Apps you leave out keep their setting. Blocking an app disconnects every member's connection to it."
+                  },
+                  "allowOtherApps": {
+                    "type": "boolean",
+                    "description": "Whether members can connect apps Infisical doesn't recognize. Turning this off disconnects every connection to those apps."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 36
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false,
+            "description": "The ID of the Agent Vault project."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "allowedApps": {
+                      "type": "object",
+                      "properties": {
+                        "apps": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "enum": [
+                                  "claude",
+                                  "claude-code",
+                                  "chatgpt",
+                                  "codex",
+                                  "vscode"
+                                ],
+                                "description": "The app's key, such as `claude` or `chatgpt`."
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "The app's name."
+                              },
+                              "allowed": {
+                                "type": "boolean",
+                                "description": "Whether members can connect the app."
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "name",
+                              "allowed"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "description": "Each app Infisical recognizes, and whether members can connect it to this project."
+                        },
+                        "allowOtherApps": {
+                          "type": "boolean",
+                          "description": "Whether members can connect apps Infisical doesn't recognize, including OAuth applications registered in your organization. An app Infisical starts recognizing later follows this setting until you set it."
+                        }
+                      },
+                      "required": [
+                        "apps",
+                        "allowOtherApps"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "allowedApps"
                   ],
                   "additionalProperties": false
                 }
@@ -121466,7 +123990,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 20015
+                      "maxLength": 20086
                     }
                   ]
                 },
@@ -122106,6 +124630,7 @@
                           "agent-vault-mcp-gateway-revoke",
                           "agent-vault-mcp-gateway-delete",
                           "agent-vault-session-log-settings-update",
+                          "agent-vault-allowed-apps-update",
                           "approval-policy-create",
                           "approval-policy-update",
                           "approval-policy-delete",
@@ -122251,15 +124776,17 @@
                           "update-alert",
                           "delete-alert",
                           "test-alert-channel",
+                          "alert-delivery-failed",
                           "create-audit-log-stream",
                           "update-audit-log-stream",
                           "delete-audit-log-stream",
                           "permission-denied",
                           "update-audit-log-settings",
-                          "iac-state-import"
+                          "iac-state-import",
+                          "iac-stack-delete"
                         ]
                       },
-                      "maxItems": 777
+                      "maxItems": 780
                     }
                   ]
                 }
@@ -122800,7 +125327,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 20015
+                      "maxLength": 20086
                     }
                   ]
                 },
@@ -123440,6 +125967,7 @@
                           "agent-vault-mcp-gateway-revoke",
                           "agent-vault-mcp-gateway-delete",
                           "agent-vault-session-log-settings-update",
+                          "agent-vault-allowed-apps-update",
                           "approval-policy-create",
                           "approval-policy-update",
                           "approval-policy-delete",
@@ -123585,15 +126113,17 @@
                           "update-alert",
                           "delete-alert",
                           "test-alert-channel",
+                          "alert-delivery-failed",
                           "create-audit-log-stream",
                           "update-audit-log-stream",
                           "delete-audit-log-stream",
                           "permission-denied",
                           "update-audit-log-settings",
-                          "iac-state-import"
+                          "iac-state-import",
+                          "iac-stack-delete"
                         ]
                       },
-                      "maxItems": 777
+                      "maxItems": 780
                     }
                   ]
                 }
