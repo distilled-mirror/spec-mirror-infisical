@@ -26690,6 +26690,77 @@
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
                                   },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                                  },
                                   "type": {
                                     "type": "string",
                                     "enum": [
@@ -27230,6 +27301,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "hostPattern",
                                   "allowedMethods",
@@ -27453,6 +27525,77 @@
                                     "additionalProperties": false,
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
+                                  },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
                                   },
                                   "type": {
                                     "type": "string",
@@ -27874,6 +28017,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "serverUrl",
                                   "transport",
@@ -28098,6 +28242,77 @@
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
                                   },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                                  },
                                   "type": {
                                     "type": "string",
                                     "enum": [
@@ -28211,6 +28426,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "host",
                                   "port",
@@ -28433,6 +28649,77 @@
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
                                   },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                                  },
                                   "type": {
                                     "type": "string",
                                     "enum": [
@@ -28546,6 +28833,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "host",
                                   "port",
@@ -28768,6 +29056,77 @@
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
                                   },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                                  },
                                   "type": {
                                     "type": "string",
                                     "enum": [
@@ -28877,6 +29236,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "host",
                                   "port",
@@ -29097,6 +29457,77 @@
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
                                   },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                                  },
                                   "type": {
                                     "type": "string",
                                     "enum": [
@@ -29206,6 +29637,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "host",
                                   "port",
@@ -29427,6 +29859,77 @@
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
                                   },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                                  },
                                   "type": {
                                     "type": "string",
                                     "enum": [
@@ -29540,6 +30043,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "host",
                                   "port",
@@ -29762,6 +30266,77 @@
                                     "description": "Your personal values for the service, or null if the service leaves no fields to its members. Only you can see these, and a stored value never comes back.",
                                     "nullable": true
                                   },
+                                  "accessBundles": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "description": "The ID of the access bundle."
+                                        },
+                                        "name": {
+                                          "type": "string",
+                                          "description": "The name of the access bundle."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "name"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "description": "The access bundles the service is in, by name. A member sees only the ones they have been granted."
+                                  },
+                                  "directGrantCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users granted the service on its own."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups granted the service on its own."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities granted the service on its own."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities are granted the service on its own, outside any access bundle. Not returned to Agent Vault members."
+                                  },
+                                  "accessCounts": {
+                                    "type": "object",
+                                    "properties": {
+                                      "users": {
+                                        "type": "integer",
+                                        "description": "The number of users who can use the service."
+                                      },
+                                      "groups": {
+                                        "type": "integer",
+                                        "description": "The number of groups that can use the service."
+                                      },
+                                      "machineIdentities": {
+                                        "type": "integer",
+                                        "description": "The number of machine identities that can use the service."
+                                      }
+                                    },
+                                    "required": [
+                                      "users",
+                                      "groups",
+                                      "machineIdentities"
+                                    ],
+                                    "additionalProperties": false,
+                                    "description": "How many users, groups and machine identities can use the service, granted it directly or through an access bundle that holds it. Each counts once, and a group counts as one. Not returned to Agent Vault members."
+                                  },
                                   "type": {
                                     "type": "string",
                                     "enum": [
@@ -29880,6 +30455,7 @@
                                   "createdAt",
                                   "updatedAt",
                                   "personalValues",
+                                  "accessBundles",
                                   "type",
                                   "host",
                                   "port",
