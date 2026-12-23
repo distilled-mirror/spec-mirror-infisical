@@ -86094,7 +86094,7 @@
         "tags": [
           "Agent Vault Sessions"
         ],
-        "description": "List Agent Vault sessions",
+        "description": "List Agent Vault sessions, with active sessions first and the newest first within each group",
         "parameters": [
           {
             "schema": {
@@ -103424,19 +103424,41 @@
                                 "type": "string",
                                 "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
                               },
+                              "hosting": {
+                                "type": "string",
+                                "enum": [
+                                  "self-hosted",
+                                  "managed"
+                                ],
+                                "description": "Who runs the MCP gateway: `managed`, which Infisical serves for every project, or `self-hosted`, which you run."
+                              },
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "Whether the managed MCP gateway serves apps. Disabling it keeps connected apps, which work again once it is enabled. Always `true` for a self-hosted MCP gateway."
+                              },
+                              "isAvailable": {
+                                "type": "boolean",
+                                "description": "Whether the managed MCP gateway can serve apps on this instance. Always `true` for a self-hosted one."
+                              },
+                              "unavailableReason": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Why the managed MCP gateway can't serve apps, such as a missing `SITE_URL`, or `null`."
+                              },
                               "mcpUrl": {
                                 "type": "string",
-                                "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                                "nullable": true,
+                                "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`, or the managed MCP gateway's address on Infisical. `null` when the MCP gateway is unavailable."
                               },
                               "heartbeat": {
                                 "type": "string",
                                 "format": "date-time",
                                 "nullable": true,
-                                "description": "When the MCP gateway last checked in, or `null` if it never has."
+                                "description": "When a self-hosted MCP gateway last checked in, or `null` if it never has. Always `null` for the managed MCP gateway, which doesn't check in."
                               },
                               "isHealthy": {
                                 "type": "boolean",
-                                "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                                "description": "For a self-hosted MCP gateway, whether it has checked in recently enough to be considered up. For the managed MCP gateway, whether it is enabled and available on this instance."
                               },
                               "projectId": {
                                 "type": "string",
@@ -103449,11 +103471,12 @@
                               },
                               "publicUrl": {
                                 "type": "string",
-                                "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                                "nullable": true,
+                                "description": "The public HTTPS address apps reach a self-hosted MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization. `null` for the managed MCP gateway, which Infisical serves at its own address; see `mcpUrl`."
                               },
                               "pollInterval": {
                                 "type": "number",
-                                "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                                "description": "How often, in seconds, a self-hosted MCP gateway refreshes its settings. Between 10 and 300. The managed MCP gateway reads its settings on every request, so its value means nothing and can't be changed."
                               },
                               "createdAt": {
                                 "type": "string",
@@ -103469,6 +103492,10 @@
                             "required": [
                               "id",
                               "name",
+                              "hosting",
+                              "enabled",
+                              "isAvailable",
+                              "unavailableReason",
                               "mcpUrl",
                               "heartbeat",
                               "isHealthy",
@@ -103494,24 +103521,50 @@
                                 "type": "string",
                                 "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
                               },
+                              "hosting": {
+                                "type": "string",
+                                "enum": [
+                                  "self-hosted",
+                                  "managed"
+                                ],
+                                "description": "Who runs the MCP gateway: `managed`, which Infisical serves for every project, or `self-hosted`, which you run."
+                              },
+                              "enabled": {
+                                "type": "boolean",
+                                "description": "Whether the managed MCP gateway serves apps. Disabling it keeps connected apps, which work again once it is enabled. Always `true` for a self-hosted MCP gateway."
+                              },
+                              "isAvailable": {
+                                "type": "boolean",
+                                "description": "Whether the managed MCP gateway can serve apps on this instance. Always `true` for a self-hosted one."
+                              },
+                              "unavailableReason": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Why the managed MCP gateway can't serve apps, such as a missing `SITE_URL`, or `null`."
+                              },
                               "mcpUrl": {
                                 "type": "string",
-                                "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                                "nullable": true,
+                                "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`, or the managed MCP gateway's address on Infisical. `null` when the MCP gateway is unavailable."
                               },
                               "heartbeat": {
                                 "type": "string",
                                 "format": "date-time",
                                 "nullable": true,
-                                "description": "When the MCP gateway last checked in, or `null` if it never has."
+                                "description": "When a self-hosted MCP gateway last checked in, or `null` if it never has. Always `null` for the managed MCP gateway, which doesn't check in."
                               },
                               "isHealthy": {
                                 "type": "boolean",
-                                "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                                "description": "For a self-hosted MCP gateway, whether it has checked in recently enough to be considered up. For the managed MCP gateway, whether it is enabled and available on this instance."
                               }
                             },
                             "required": [
                               "id",
                               "name",
+                              "hosting",
+                              "enabled",
+                              "isAvailable",
+                              "unavailableReason",
                               "mcpUrl",
                               "heartbeat",
                               "isHealthy"
@@ -103775,13 +103828,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2048,
-                    "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                    "description": "The public HTTPS address apps reach a self-hosted MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization. `null` for the managed MCP gateway, which Infisical serves at its own address; see `mcpUrl`."
                   },
                   "pollInterval": {
                     "type": "integer",
                     "minimum": 10,
                     "maximum": 300,
-                    "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300.",
+                    "description": "How often, in seconds, a self-hosted MCP gateway refreshes its settings. Between 10 and 300. The managed MCP gateway reads its settings on every request, so its value means nothing and can't be changed.",
                     "default": 60
                   }
                 },
@@ -103814,19 +103867,41 @@
                           "type": "string",
                           "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
                         },
+                        "hosting": {
+                          "type": "string",
+                          "enum": [
+                            "self-hosted",
+                            "managed"
+                          ],
+                          "description": "Who runs the MCP gateway: `managed`, which Infisical serves for every project, or `self-hosted`, which you run."
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway serves apps. Disabling it keeps connected apps, which work again once it is enabled. Always `true` for a self-hosted MCP gateway."
+                        },
+                        "isAvailable": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway can serve apps on this instance. Always `true` for a self-hosted one."
+                        },
+                        "unavailableReason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Why the managed MCP gateway can't serve apps, such as a missing `SITE_URL`, or `null`."
+                        },
                         "mcpUrl": {
                           "type": "string",
-                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                          "nullable": true,
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`, or the managed MCP gateway's address on Infisical. `null` when the MCP gateway is unavailable."
                         },
                         "heartbeat": {
                           "type": "string",
                           "format": "date-time",
                           "nullable": true,
-                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                          "description": "When a self-hosted MCP gateway last checked in, or `null` if it never has. Always `null` for the managed MCP gateway, which doesn't check in."
                         },
                         "isHealthy": {
                           "type": "boolean",
-                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                          "description": "For a self-hosted MCP gateway, whether it has checked in recently enough to be considered up. For the managed MCP gateway, whether it is enabled and available on this instance."
                         },
                         "projectId": {
                           "type": "string",
@@ -103839,11 +103914,12 @@
                         },
                         "publicUrl": {
                           "type": "string",
-                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                          "nullable": true,
+                          "description": "The public HTTPS address apps reach a self-hosted MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization. `null` for the managed MCP gateway, which Infisical serves at its own address; see `mcpUrl`."
                         },
                         "pollInterval": {
                           "type": "number",
-                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                          "description": "How often, in seconds, a self-hosted MCP gateway refreshes its settings. Between 10 and 300. The managed MCP gateway reads its settings on every request, so its value means nothing and can't be changed."
                         },
                         "createdAt": {
                           "type": "string",
@@ -103859,6 +103935,10 @@
                       "required": [
                         "id",
                         "name",
+                        "hosting",
+                        "enabled",
+                        "isAvailable",
+                        "unavailableReason",
                         "mcpUrl",
                         "heartbeat",
                         "isHealthy",
@@ -104098,7 +104178,7 @@
         "tags": [
           "Agent Vault MCP Gateways"
         ],
-        "description": "Update an Agent Vault MCP gateway's name, description, public URL or poll interval. Changing the public URL disconnects the apps signed in at the old one.",
+        "description": "Update an Agent Vault MCP gateway's name, description, public URL or poll interval. Changing the public URL disconnects the apps signed in at the old one. For the managed MCP gateway, only its description and whether it is enabled can change.",
         "requestBody": {
           "required": true,
           "content": {
@@ -104123,13 +104203,17 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2048,
-                    "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                    "description": "The public HTTPS address apps reach a self-hosted MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization. `null` for the managed MCP gateway, which Infisical serves at its own address; see `mcpUrl`."
                   },
                   "pollInterval": {
                     "type": "integer",
                     "minimum": 10,
                     "maximum": 300,
-                    "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                    "description": "How often, in seconds, a self-hosted MCP gateway refreshes its settings. Between 10 and 300. The managed MCP gateway reads its settings on every request, so its value means nothing and can't be changed."
+                  },
+                  "enabled": {
+                    "type": "boolean",
+                    "description": "Whether the managed MCP gateway serves apps. Disabling it keeps connected apps, which work again once it is enabled. Always `true` for a self-hosted MCP gateway."
                   }
                 },
                 "additionalProperties": false
@@ -104169,19 +104253,41 @@
                           "type": "string",
                           "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
                         },
+                        "hosting": {
+                          "type": "string",
+                          "enum": [
+                            "self-hosted",
+                            "managed"
+                          ],
+                          "description": "Who runs the MCP gateway: `managed`, which Infisical serves for every project, or `self-hosted`, which you run."
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway serves apps. Disabling it keeps connected apps, which work again once it is enabled. Always `true` for a self-hosted MCP gateway."
+                        },
+                        "isAvailable": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway can serve apps on this instance. Always `true` for a self-hosted one."
+                        },
+                        "unavailableReason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Why the managed MCP gateway can't serve apps, such as a missing `SITE_URL`, or `null`."
+                        },
                         "mcpUrl": {
                           "type": "string",
-                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                          "nullable": true,
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`, or the managed MCP gateway's address on Infisical. `null` when the MCP gateway is unavailable."
                         },
                         "heartbeat": {
                           "type": "string",
                           "format": "date-time",
                           "nullable": true,
-                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                          "description": "When a self-hosted MCP gateway last checked in, or `null` if it never has. Always `null` for the managed MCP gateway, which doesn't check in."
                         },
                         "isHealthy": {
                           "type": "boolean",
-                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                          "description": "For a self-hosted MCP gateway, whether it has checked in recently enough to be considered up. For the managed MCP gateway, whether it is enabled and available on this instance."
                         },
                         "projectId": {
                           "type": "string",
@@ -104194,11 +104300,12 @@
                         },
                         "publicUrl": {
                           "type": "string",
-                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                          "nullable": true,
+                          "description": "The public HTTPS address apps reach a self-hosted MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization. `null` for the managed MCP gateway, which Infisical serves at its own address; see `mcpUrl`."
                         },
                         "pollInterval": {
                           "type": "number",
-                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                          "description": "How often, in seconds, a self-hosted MCP gateway refreshes its settings. Between 10 and 300. The managed MCP gateway reads its settings on every request, so its value means nothing and can't be changed."
                         },
                         "createdAt": {
                           "type": "string",
@@ -104214,6 +104321,10 @@
                       "required": [
                         "id",
                         "name",
+                        "hosting",
+                        "enabled",
+                        "isAvailable",
+                        "unavailableReason",
                         "mcpUrl",
                         "heartbeat",
                         "isHealthy",
@@ -104738,19 +104849,41 @@
                           "type": "string",
                           "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
                         },
+                        "hosting": {
+                          "type": "string",
+                          "enum": [
+                            "self-hosted",
+                            "managed"
+                          ],
+                          "description": "Who runs the MCP gateway: `managed`, which Infisical serves for every project, or `self-hosted`, which you run."
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway serves apps. Disabling it keeps connected apps, which work again once it is enabled. Always `true` for a self-hosted MCP gateway."
+                        },
+                        "isAvailable": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway can serve apps on this instance. Always `true` for a self-hosted one."
+                        },
+                        "unavailableReason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Why the managed MCP gateway can't serve apps, such as a missing `SITE_URL`, or `null`."
+                        },
                         "mcpUrl": {
                           "type": "string",
-                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                          "nullable": true,
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`, or the managed MCP gateway's address on Infisical. `null` when the MCP gateway is unavailable."
                         },
                         "heartbeat": {
                           "type": "string",
                           "format": "date-time",
                           "nullable": true,
-                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                          "description": "When a self-hosted MCP gateway last checked in, or `null` if it never has. Always `null` for the managed MCP gateway, which doesn't check in."
                         },
                         "isHealthy": {
                           "type": "boolean",
-                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                          "description": "For a self-hosted MCP gateway, whether it has checked in recently enough to be considered up. For the managed MCP gateway, whether it is enabled and available on this instance."
                         },
                         "projectId": {
                           "type": "string",
@@ -104763,11 +104896,12 @@
                         },
                         "publicUrl": {
                           "type": "string",
-                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                          "nullable": true,
+                          "description": "The public HTTPS address apps reach a self-hosted MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization. `null` for the managed MCP gateway, which Infisical serves at its own address; see `mcpUrl`."
                         },
                         "pollInterval": {
                           "type": "number",
-                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                          "description": "How often, in seconds, a self-hosted MCP gateway refreshes its settings. Between 10 and 300. The managed MCP gateway reads its settings on every request, so its value means nothing and can't be changed."
                         },
                         "createdAt": {
                           "type": "string",
@@ -104783,6 +104917,10 @@
                       "required": [
                         "id",
                         "name",
+                        "hosting",
+                        "enabled",
+                        "isAvailable",
+                        "unavailableReason",
                         "mcpUrl",
                         "heartbeat",
                         "isHealthy",
@@ -105055,19 +105193,41 @@
                           "type": "string",
                           "description": "The name of the MCP gateway. Unique among the project's MCP gateways. A proxy may have the same name."
                         },
+                        "hosting": {
+                          "type": "string",
+                          "enum": [
+                            "self-hosted",
+                            "managed"
+                          ],
+                          "description": "Who runs the MCP gateway: `managed`, which Infisical serves for every project, or `self-hosted`, which you run."
+                        },
+                        "enabled": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway serves apps. Disabling it keeps connected apps, which work again once it is enabled. Always `true` for a self-hosted MCP gateway."
+                        },
+                        "isAvailable": {
+                          "type": "boolean",
+                          "description": "Whether the managed MCP gateway can serve apps on this instance. Always `true` for a self-hosted one."
+                        },
+                        "unavailableReason": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Why the managed MCP gateway can't serve apps, such as a missing `SITE_URL`, or `null`."
+                        },
                         "mcpUrl": {
                           "type": "string",
-                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`."
+                          "nullable": true,
+                          "description": "The MCP URL members paste into an app: the public URL followed by `/mcp`, or the managed MCP gateway's address on Infisical. `null` when the MCP gateway is unavailable."
                         },
                         "heartbeat": {
                           "type": "string",
                           "format": "date-time",
                           "nullable": true,
-                          "description": "When the MCP gateway last checked in, or `null` if it never has."
+                          "description": "When a self-hosted MCP gateway last checked in, or `null` if it never has. Always `null` for the managed MCP gateway, which doesn't check in."
                         },
                         "isHealthy": {
                           "type": "boolean",
-                          "description": "Whether the MCP gateway has checked in recently enough to be considered up."
+                          "description": "For a self-hosted MCP gateway, whether it has checked in recently enough to be considered up. For the managed MCP gateway, whether it is enabled and available on this instance."
                         },
                         "projectId": {
                           "type": "string",
@@ -105080,11 +105240,12 @@
                         },
                         "publicUrl": {
                           "type": "string",
-                          "description": "The public HTTPS address apps reach the MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization."
+                          "nullable": true,
+                          "description": "The public HTTPS address apps reach a self-hosted MCP gateway at, as an origin with no path, such as `https://mcp.example.com`. Unique within your organization. `null` for the managed MCP gateway, which Infisical serves at its own address; see `mcpUrl`."
                         },
                         "pollInterval": {
                           "type": "number",
-                          "description": "How often, in seconds, the MCP gateway refreshes its settings. Between 10 and 300."
+                          "description": "How often, in seconds, a self-hosted MCP gateway refreshes its settings. Between 10 and 300. The managed MCP gateway reads its settings on every request, so its value means nothing and can't be changed."
                         },
                         "createdAt": {
                           "type": "string",
@@ -105100,6 +105261,10 @@
                       "required": [
                         "id",
                         "name",
+                        "hosting",
+                        "enabled",
+                        "isAvailable",
+                        "unavailableReason",
                         "mcpUrl",
                         "heartbeat",
                         "isHealthy",
@@ -138852,7 +139017,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 20168
+                      "maxLength": 20273
                     }
                   ]
                 },
@@ -139639,6 +139804,10 @@
                           "create-secret-folder-access",
                           "update-secret-folder-access",
                           "delete-secret-folder-access",
+                          "list-pki-resource-access",
+                          "grant-pki-resource-access",
+                          "update-pki-resource-access",
+                          "revoke-pki-resource-access",
                           "create-alert",
                           "update-alert",
                           "delete-alert",
@@ -139653,7 +139822,7 @@
                           "iac-stack-delete"
                         ]
                       },
-                      "maxItems": 785
+                      "maxItems": 789
                     }
                   ]
                 }
@@ -140194,7 +140363,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 20168
+                      "maxLength": 20273
                     }
                   ]
                 },
@@ -140981,6 +141150,10 @@
                           "create-secret-folder-access",
                           "update-secret-folder-access",
                           "delete-secret-folder-access",
+                          "list-pki-resource-access",
+                          "grant-pki-resource-access",
+                          "update-pki-resource-access",
+                          "revoke-pki-resource-access",
                           "create-alert",
                           "update-alert",
                           "delete-alert",
@@ -140995,7 +141168,7 @@
                           "iac-stack-delete"
                         ]
                       },
-                      "maxItems": 785
+                      "maxItems": 789
                     }
                   ]
                 }
@@ -141437,7 +141610,7 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 20168
+                      "maxLength": 20273
                     }
                   ]
                 },
@@ -142224,6 +142397,10 @@
                           "create-secret-folder-access",
                           "update-secret-folder-access",
                           "delete-secret-folder-access",
+                          "list-pki-resource-access",
+                          "grant-pki-resource-access",
+                          "update-pki-resource-access",
+                          "revoke-pki-resource-access",
                           "create-alert",
                           "update-alert",
                           "delete-alert",
@@ -142238,7 +142415,7 @@
                           "iac-stack-delete"
                         ]
                       },
-                      "maxItems": 785
+                      "maxItems": 789
                     }
                   ]
                 }
@@ -256984,6 +257161,21 @@
           "PKI Certificate Authorities"
         ],
         "description": "Get Certificate Authorities",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "editableOnly",
+            "required": false,
+            "description": "When true, return only certificate authorities the caller has Admin or Operator on."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -262492,10 +262684,11 @@
                             "code-signing-cleanup",
                             "est",
                             "scep",
-                            "microsoft-autoenrollment"
+                            "microsoft-autoenrollment",
+                            "mcp"
                           ],
                           "nullable": true,
-                          "description": "How the deletion reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator'), 'approval-request' when a deletion approval request was approved, or 'expired-certificate-cleanup'. The client is read from the request's User-Agent header. Null for certificates deleted before this was recorded."
+                          "description": "How the deletion reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator', 'mcp'), 'approval-request' when a deletion approval request was approved, or 'expired-certificate-cleanup'. The client is read from the request's User-Agent header, except 'mcp', which marks a change made through the MCP server. Null for certificates deleted before this was recorded."
                         },
                         "revokedByActorType": {
                           "type": "string",
@@ -262548,10 +262741,11 @@
                             "code-signing-cleanup",
                             "est",
                             "scep",
-                            "microsoft-autoenrollment"
+                            "microsoft-autoenrollment",
+                            "mcp"
                           ],
                           "nullable": true,
-                          "description": "How the revocation reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator'), 'approval-request' when a revocation approval request was approved, 'microsoft-intune' for a revocation Intune asked for, 'certificate-authority' when the certificate authority had revoked it outside Infisical, or 'code-signing-cleanup' for a certificate issued for a code signing signer that never took it. The client is read from the request's User-Agent header. Null when the certificate isn't revoked or was revoked before this was recorded."
+                          "description": "How the revocation reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator', 'mcp'), 'approval-request' when a revocation approval request was approved, 'microsoft-intune' for a revocation Intune asked for, 'certificate-authority' when the certificate authority had revoked it outside Infisical, or 'code-signing-cleanup' for a certificate issued for a code signing signer that never took it. The client is read from the request's User-Agent header, except 'mcp', which marks a change made through the MCP server. Null when the certificate isn't revoked or was revoked before this was recorded."
                         },
                         "renewedAt": {
                           "type": "string",
@@ -262610,10 +262804,11 @@
                             "code-signing-cleanup",
                             "est",
                             "scep",
-                            "microsoft-autoenrollment"
+                            "microsoft-autoenrollment",
+                            "mcp"
                           ],
                           "nullable": true,
-                          "description": "How the renewal reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator'), 'approval-request' when a renewal approval request was approved, 'auto-renewal', or the enrollment protocol whose client renewed it ('est', 'scep', 'microsoft-autoenrollment'). Null when this certificate hasn't been renewed or was renewed before this was recorded."
+                          "description": "How the renewal reached Infisical: the client that sent the request ('ui', 'api', 'terraform', 'cli', 'sdk', 'kubernetes-operator', 'mcp'), 'approval-request' when a renewal approval request was approved, 'auto-renewal', or the enrollment protocol whose client renewed it ('est', 'scep', 'microsoft-autoenrollment'). Null when this certificate hasn't been renewed or was renewed before this was recorded."
                         },
                         "metadata": {
                           "type": "array",
@@ -265843,6 +266038,1782 @@
         }
       }
     },
+    "/api/v1/cert-manager/resource-access/me": {
+      "get": {
+        "operationId": "listMyPkiResourceRoles",
+        "tags": [
+          "PKI Certificate Authorities"
+        ],
+        "description": "List the caller's Admin/Operator roles across CAs, certificate policies, or certificate profiles.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "certificate-authority",
+                "certificate-policy",
+                "certificate-profile"
+              ]
+            },
+            "in": "query",
+            "name": "resourceType",
+            "required": true,
+            "description": "The PKI resource type to list roles for."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "isProjectAdmin": {
+                      "type": "boolean",
+                      "description": "Whether the caller is a Certificate Manager Product Admin."
+                    },
+                    "rolesByResourceId": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string",
+                        "enum": [
+                          "admin",
+                          "operator"
+                        ]
+                      },
+                      "description": "Map of resource ID to the caller's effective role ('admin' or 'operator')."
+                    }
+                  },
+                  "required": [
+                    "isProjectAdmin",
+                    "rolesByResourceId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cert-manager/resource-access/{resourceType}/{resourceId}": {
+      "get": {
+        "operationId": "listPkiResourceAccess",
+        "tags": [
+          "PKI Certificate Authorities"
+        ],
+        "description": "List access roles and caller capabilities for a PKI CA, certificate policy, or certificate profile.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "certificate-authority",
+                "certificate-policy",
+                "certificate-profile"
+              ]
+            },
+            "in": "path",
+            "name": "resourceType",
+            "required": true,
+            "description": "The PKI resource type."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "description": "The ID of the PKI resource."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "adminCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Number of Admins on this resource who can act (an active member with a live Product role)."
+                    },
+                    "callerCapabilities": {
+                      "type": "object",
+                      "properties": {
+                        "canRead": {
+                          "type": "boolean",
+                          "description": "Whether the caller can read this resource."
+                        },
+                        "canEdit": {
+                          "type": "boolean",
+                          "description": "Whether the caller can perform Operator-level edits on this resource."
+                        },
+                        "canDelete": {
+                          "type": "boolean",
+                          "description": "Whether the caller can delete this resource."
+                        },
+                        "canManageAccess": {
+                          "type": "boolean",
+                          "description": "Whether the caller can view and modify access grants on this resource."
+                        },
+                        "isProjectAdmin": {
+                          "type": "boolean",
+                          "description": "Whether the caller is a Certificate Manager Product Admin."
+                        }
+                      },
+                      "required": [
+                        "canRead",
+                        "canEdit",
+                        "canDelete",
+                        "canManageAccess",
+                        "isProjectAdmin"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Caller permissions on this resource."
+                    },
+                    "grants": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "The ID of the resource access membership."
+                          },
+                          "actorType": {
+                            "type": "string",
+                            "enum": [
+                              "user",
+                              "identity",
+                              "group"
+                            ],
+                            "description": "The grantee type: 'user', 'identity', or 'group'."
+                          },
+                          "actorId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "The ID of the user, machine identity, or group."
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "admin",
+                              "operator"
+                            ],
+                            "description": "The assigned resource role: 'admin' or 'operator'."
+                          },
+                          "details": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The full name of the user."
+                                  },
+                                  "email": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The email address of the user."
+                                  },
+                                  "username": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The username of the user."
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "email",
+                                  "username"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "description": "The name of the machine identity."
+                                  },
+                                  "authMethod": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The configured auth method of the machine identity."
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "authMethod"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "description": "The display name of the group."
+                                  },
+                                  "slug": {
+                                    "type": "string",
+                                    "description": "The slug of the group."
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "slug"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ],
+                            "nullable": true,
+                            "description": "Display details for the grantee."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the access grant was created."
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "When the access grant was last updated."
+                          },
+                          "countsAsAdmin": {
+                            "type": "boolean",
+                            "description": "Whether this grant counts toward adminCount: an Admin who is an active member with a live Product role. The last such Admin can't be removed or switched to Operator."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "actorType",
+                          "actorId",
+                          "role",
+                          "details",
+                          "createdAt",
+                          "updatedAt",
+                          "countsAsAdmin"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": "Direct Admin and Operator grants on this resource."
+                    }
+                  },
+                  "required": [
+                    "adminCount",
+                    "callerCapabilities",
+                    "grants"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "grantPkiResourceAccess",
+        "tags": [
+          "PKI Certificate Authorities"
+        ],
+        "description": "Grant Admin or Operator access on a PKI CA, certificate policy, or certificate profile.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "actorType": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "identity",
+                      "group"
+                    ],
+                    "description": "Whether the grantee is a user, machine identity, or group."
+                  },
+                  "actorId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The ID of the user, machine identity, or group."
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "admin",
+                      "operator"
+                    ],
+                    "description": "The role to grant: 'admin' or 'operator'."
+                  }
+                },
+                "required": [
+                  "actorType",
+                  "actorId",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "certificate-authority",
+                "certificate-policy",
+                "certificate-profile"
+              ]
+            },
+            "in": "path",
+            "name": "resourceType",
+            "required": true,
+            "description": "The PKI resource type."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "description": "The ID of the PKI resource."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "grant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the resource access membership."
+                        },
+                        "actorType": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "identity",
+                            "group"
+                          ],
+                          "description": "The grantee type: 'user', 'identity', or 'group'."
+                        },
+                        "actorId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the user, machine identity, or group."
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "admin",
+                            "operator"
+                          ],
+                          "description": "The assigned resource role: 'admin' or 'operator'."
+                        },
+                        "details": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The full name of the user."
+                                },
+                                "email": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The email address of the user."
+                                },
+                                "username": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The username of the user."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "email",
+                                "username"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "description": "The name of the machine identity."
+                                },
+                                "authMethod": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The configured auth method of the machine identity."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "authMethod"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "description": "The display name of the group."
+                                },
+                                "slug": {
+                                  "type": "string",
+                                  "description": "The slug of the group."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "slug"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ],
+                          "nullable": true,
+                          "description": "Display details for the grantee."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the access grant was created."
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the access grant was last updated."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "actorType",
+                        "actorId",
+                        "role",
+                        "details",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The created resource access grant."
+                    }
+                  },
+                  "required": [
+                    "grant"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cert-manager/resource-access/{resourceType}/{resourceId}/{membershipId}": {
+      "patch": {
+        "operationId": "updatePkiResourceAccess",
+        "tags": [
+          "PKI Certificate Authorities"
+        ],
+        "description": "Update an existing Admin or Operator role on a PKI CA, certificate policy, or certificate profile.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "admin",
+                      "operator"
+                    ],
+                    "description": "The updated role: 'admin' or 'operator'."
+                  }
+                },
+                "required": [
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "certificate-authority",
+                "certificate-policy",
+                "certificate-profile"
+              ]
+            },
+            "in": "path",
+            "name": "resourceType",
+            "required": true,
+            "description": "The PKI resource type."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "description": "The ID of the PKI resource."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "membershipId",
+            "required": true,
+            "description": "The ID of the access grant."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "grant": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the resource access membership."
+                        },
+                        "actorType": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "identity",
+                            "group"
+                          ],
+                          "description": "The grantee type: 'user', 'identity', or 'group'."
+                        },
+                        "actorId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "The ID of the user, machine identity, or group."
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "admin",
+                            "operator"
+                          ],
+                          "description": "The assigned resource role: 'admin' or 'operator'."
+                        },
+                        "details": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The full name of the user."
+                                },
+                                "email": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The email address of the user."
+                                },
+                                "username": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The username of the user."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "email",
+                                "username"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "description": "The name of the machine identity."
+                                },
+                                "authMethod": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "The configured auth method of the machine identity."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "authMethod"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "description": "The display name of the group."
+                                },
+                                "slug": {
+                                  "type": "string",
+                                  "description": "The slug of the group."
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "slug"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ],
+                          "nullable": true,
+                          "description": "Display details for the grantee."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the access grant was created."
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "When the access grant was last updated."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "actorType",
+                        "actorId",
+                        "role",
+                        "details",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "additionalProperties": false,
+                      "description": "The updated resource access grant."
+                    }
+                  },
+                  "required": [
+                    "grant"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revokePkiResourceAccess",
+        "tags": [
+          "PKI Certificate Authorities"
+        ],
+        "description": "Remove a direct Admin or Operator grant on a PKI resource. If the member has no remaining role through a group, they fall back to default Read access.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "certificate-authority",
+                "certificate-policy",
+                "certificate-profile"
+              ]
+            },
+            "in": "path",
+            "name": "resourceType",
+            "required": true,
+            "description": "The PKI resource type."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "resourceId",
+            "required": true,
+            "description": "The ID of the PKI resource."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "membershipId",
+            "required": true,
+            "description": "The ID of the access grant."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The resource access grant was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "not": {},
+                  "description": "The resource access grant was removed."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "details": {}
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        403
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        404
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "message": {},
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reqId": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "type": "number",
+                      "enum": [
+                        500
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reqId",
+                    "statusCode",
+                    "message",
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/cert-manager/certificate-policies": {
       "post": {
         "operationId": "createCertificatePolicy",
@@ -267013,6 +268984,19 @@
             "in": "query",
             "name": "search",
             "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "editableOnly",
+            "required": false,
+            "description": "When true, return only certificate policies the caller has Admin or Operator on."
           }
         ],
         "responses": {
@@ -1416470,8 +1418454,7 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    },
-                    "maxItems": 50
+                    }
                   },
                   "tagIds": {
                     "type": "array",
@@ -1417029,8 +1419012,7 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    },
-                    "maxItems": 50
+                    }
                   },
                   "secretReminderNote": {
                     "type": "string",
@@ -1418356,8 +1420338,7 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          },
-                          "maxItems": 50
+                          }
                         },
                         "tagIds": {
                           "type": "array",
@@ -1418915,8 +1420896,7 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          },
-                          "maxItems": 50
+                          }
                         },
                         "secretReminderRepeatDays": {
                           "type": "number",
@@ -1422077,8 +1424057,7 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    },
-                    "maxItems": 50
+                    }
                   },
                   "tagIds": {
                     "type": "array",
@@ -1422633,8 +1424612,7 @@
                         "key"
                       ],
                       "additionalProperties": false
-                    },
-                    "maxItems": 50
+                    }
                   },
                   "secretReminderNote": {
                     "type": "string",
@@ -1424392,8 +1426370,7 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          },
-                          "maxItems": 50
+                          }
                         },
                         "tagIds": {
                           "type": "array",
@@ -1424948,8 +1426925,7 @@
                               "key"
                             ],
                             "additionalProperties": false
-                          },
-                          "maxItems": 50
+                          }
                         },
                         "secretReminderRepeatDays": {
                           "type": "number",
